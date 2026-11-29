@@ -623,13 +623,20 @@ export async function changeOrder(actor: string, id: string, status: string) {
       from: o.status,
       to: status,
     });
-    if (process.env.EMAIL_ENABLED === "true")
-      await enqueue(
-        db,
-        "status-email",
-        id,
-        "status-email:" + id + ":" + status,
+    // Guest orders may have no email; do not queue undeliverable notifications.
+    if (process.env.EMAIL_ENABLED === "true") {
+      const hasEmail = await db.query(
+        "SELECT 1 FROM customers WHERE id=$1 AND email IS NOT NULL AND btrim(email) <> ''",
+        [o.customer_id],
       );
+      if (hasEmail.rowCount)
+        await enqueue(
+          db,
+          "status-email",
+          id,
+          "status-email:" + id + ":" + status,
+        );
+    }
   });
 }
 export async function quote(s: Session, governorate: string, code: string) {
