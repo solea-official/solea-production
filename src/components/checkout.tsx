@@ -251,13 +251,8 @@ export function Checkout({ data }: { data: StoreData }) {
         {error && <ErrorMessage code={error} />}{" "}
         {!accountChecked ? (
           <p role="status">{t("Checking your account…", "جارٍ التحقق من حسابك…")}</p>
-        ) : !account ? (
-          <div className="empty">
-            <h2>{t("Sign in to continue.", "سجّلي الدخول للمتابعة.")}</h2>
-            <p>{t("Sign in or create your SOLÉA account to continue.", "سجّلي الدخول أو أنشئي حساب SOLÉA للمتابعة.")}</p>
-            <div className="actions"><Link className="button" href="/account/login">{t("Sign in", "تسجيل الدخول")}</Link><Link className="button secondary" href="/account/register">{t("Create account", "إنشاء حساب")}</Link></div>
-          </div>
-        ) : !account.first_name || !account.last_name || !account.mobile ? (
+      
+       ) : account && (!account.first_name || !account.last_name || !account.mobile) ? (
           <div className="empty"><h2>{t("Complete your profile.", "أكملي ملفك الشخصي.")}</h2><p>{t("Your first name, last name and mobile number are required before ordering.", "الاسم الأول واسم العائلة ورقم الموبايل مطلوبة قبل الطلب.")}</p><Link className="button" href="/account/profile">{t("Complete profile", "إكمال الملف")}</Link></div>
         ) : !ready ? (
           <div className="empty">
@@ -312,9 +307,19 @@ export function Checkout({ data }: { data: StoreData }) {
             }}
           >
             <div>
-              <div className="checkout-account-callout">
-                <p>{t(`Signed in as ${account.name}.`, `تم تسجيل الدخول باسم ${account.name}.`)}</p>
-              </div>
+<div className="checkout-account-callout">
+  <p>
+    {account
+      ? t(
+          `Signed in as ${account.name}.`,
+          `تم تسجيل الدخول باسم ${account.name}.`
+        )
+      : t(
+          "Checkout as a guest — no account required.",
+          "إتمام الطلب كزائر — بدون إنشاء حساب."
+        )}
+  </p>
+</div>
               <h2>{t("Your details", "بياناتك")}</h2>
               {account && addresses.length > 0 && (
                 <label>
@@ -402,7 +407,7 @@ export function Checkout({ data }: { data: StoreData }) {
                         name={name}
                         type={type}
                         autoComplete={auto}
-                        required
+                        required={name !== "email"}
                         maxLength={name === "email" ? 254 : 150}
                         pattern={
                           name === "mobile" ? "01[0125][0-9]{8}" : undefined
