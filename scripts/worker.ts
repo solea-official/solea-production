@@ -4,6 +4,7 @@ import { adapter, sendEmail } from "../src/server/integrations";
 import { sign } from "../src/server/security";
 import { z } from "zod";
 import { deliverRecovery } from "../src/server/password-recovery";
+
 let running = true;
 process.on("SIGTERM", () => {
   running = false;
@@ -11,6 +12,7 @@ process.on("SIGTERM", () => {
 process.on("SIGINT", () => {
   running = false;
 });
+
 while (running) {
   await expirePendingPayments();
   await deliverRecovery();
@@ -81,20 +83,24 @@ while (running) {
           job.dedupe_key,
         );
       } else {
-        await sendEmail(
-          o.email,
-          "SOLÉA — " + o.reference,
-          "SOLÉA\n" +
-            o.reference +
-            "\nStatus: " +
-            o.status +
-            "\nTracking key: " +
-            sign("tracking:" + o.id) +
-            "\nTrack securely at " +
-            process.env.APP_URL +
-            "/track-order",
-          job.dedupe_key + ":customer",
-        );
+        // Guest orders can have no email address. Never send to an empty recipient.
+        if (o.email) {
+          await sendEmail(
+            o.email,
+            "SOLÉA — " + o.reference,
+            "SOLÉA\n" +
+              o.reference +
+              "\nStatus: " +
+              o.status +
+              "\nTracking key: " +
+              sign("tracking:" + o.id) +
+              "\nTrack securely at " +
+              process.env.APP_URL +
+              "/track-order",
+            job.dedupe_key + ":customer",
+          );
+        }
+        // Admin notification is independent of the customer's email address.
         if (job.kind === "order-email" && process.env.ADMIN_NOTIFICATION_EMAIL)
           await sendEmail(
             process.env.ADMIN_NOTIFICATION_EMAIL,
