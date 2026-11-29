@@ -193,24 +193,28 @@ export async function checkout(
         "PAYMENT_UNAVAILABLE",
       );
     }
-    requireCondition(s.customer_account_id, 401, "CUSTOMER_LOGIN_REQUIRED");
-    const account = (
-      await db.query(
-        `SELECT id,name,first_name,last_name,email,mobile FROM customer_accounts
-         WHERE id=$1 AND active=true FOR SHARE`,
-        [s.customer_account_id],
-      )
-    ).rows[0];
-    requireCondition(account, 401, "CUSTOMER_LOGIN_REQUIRED");
-    requireCondition(
-      account.first_name?.trim() && account.last_name?.trim() && account.mobile,
-      409,
-      "PROFILE_INCOMPLETE",
-    );
+    // Allow guest checkout; require a valid account only when a session claims one.
+    const account = s.customer_account_id
+      ? (
+          await db.query(
+            `SELECT id,name,first_name,last_name,email,mobile FROM customer_accounts
+             WHERE id=$1 AND active=true FOR SHARE`,
+            [s.customer_account_id],
+          )
+        ).rows[0]
+      : null;
+    if (s.customer_account_id) {
+      requireCondition(account, 401, "CUSTOMER_LOGIN_REQUIRED");
+      requireCondition(
+        account.first_name?.trim() && account.last_name?.trim() && account.mobile,
+        409,
+        "PROFILE_INCOMPLETE",
+      );
+    }
     let delivery = {
       fullName: data.fullName,
       mobile: data.mobile,
-      email: account.email,
+      email: account?.email || data.email || null,
       governorate: data.governorate,
       city: data.city,
       street: data.street,
@@ -240,6 +244,10 @@ export async function checkout(
         apartment: saved.apartment,
         notes: data.notes || saved.notes,
       };
+    }
+    // Until verified with Paymob, require email for its hosted checkout only.
+    if (data.payment === "paymob") {
+      requireCondition(Boolean(delivery.email), 400, "EMAIL_REQUIRED_FOR_ONLINE_PAYMENT");
     }
     const cart = (
       await db.query("SELECT id FROM carts WHERE session_id=$1 FOR UPDATE", [
@@ -340,7 +348,7 @@ export async function checkout(
         s.id,
         customer.id,
         address.id,
-        account.id,
+        account?.id ?? null,
         hash(trackingToken),
         data.idempotencyKey,
         requestHash,
@@ -415,7 +423,7 @@ export async function checkout(
       );
     }
     await db.query("DELETE FROM cart_items WHERE cart_id=$1", [cart.id]);
-    if (process.env.EMAIL_ENABLED === "true")
+    if (process.env.EMAIL_ENABLED === "true" && delivery.email)
       await enqueue(db, "order-email", id, "order-email:" + id);
     await audit(db, null, "order.created", "orders", id, {
       payment: data.payment,
