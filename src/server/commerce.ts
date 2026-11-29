@@ -423,7 +423,10 @@ export async function checkout(
       );
     }
     await db.query("DELETE FROM cart_items WHERE cart_id=$1", [cart.id]);
-    if (process.env.EMAIL_ENABLED === "true" && delivery.email)
+    if (
+      process.env.EMAIL_ENABLED === "true" &&
+      (delivery.email || process.env.ADMIN_NOTIFICATION_EMAIL)
+    )
       await enqueue(db, "order-email", id, "order-email:" + id);
     await audit(db, null, "order.created", "orders", id, {
       payment: data.payment,
