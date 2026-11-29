@@ -227,17 +227,26 @@ test("saved address CRUD enforces account ownership", async () => {
   assert.equal((await request(accountA, `account/addresses/${addressId}`, "PUT", { ...address, city: "Giza" })).status, 200);
 });
 
-test("checkout requires authentication and assigns explicit order ownership", async () => {
+test("guest checkout creates an unowned order while authenticated checkout retains ownership", async () => {
   const guest = await client();
   assert.equal((await request(guest, "cart", "POST", { productId, quantity: 1 })).status, 200);
   const guestCheckout = await request(guest, "checkout", "POST", checkout());
-  assert.equal(guestCheckout.status, 401);
+  assert.equal(guestCheckout.status, 201);
+  guestOrder = await guestCheckout.json();
+  assert.ok(guestOrder.id);
+  assert.match(guestOrder.reference, /^SOL-[A-F0-9]{16}$/);
+  assert.match(guestOrder.trackingToken, /^[a-f0-9]{64}$/);
 
-  assert.equal((await request(accountB, "cart", "POST", { productId, quantity: 1 })).status, 200);
-  const historical = await request(accountB, "checkout", "POST", checkout());
-  assert.equal(historical.status, 201);
-  guestOrder = await historical.json();
-  await db.query("UPDATE orders SET account_id=NULL WHERE id=$1", [guestOrder.id]);
+  const storedGuest = (
+    await db.query(
+      "SELECT o.account_id,c.email FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.id=$1",
+      [guestOrder.id],
+    )
+  ).rows[0];
+  assert.equal(storedGuest.account_id, null);
+  assert.equal(storedGuest.email, "submitted-email@example.invalid");
+  assert.equal((await request(accountA, `account/orders/${guestOrder.id}`)).status, 404);
+  assert.equal((await request(accountB, `account/orders/${guestOrder.id}`)).status, 404);
 
   assert.equal((await request(accountA, "cart", "POST", { productId, quantity: 2 })).status, 200);
   const accountCheckout = await request(accountA, "checkout", "POST", checkout("instapay"));
