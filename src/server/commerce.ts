@@ -15,29 +15,25 @@ type ShippingZone = {
   active: boolean;
 };
 
-function shippingFee(
+// A known governorate has an approved delivery charge. All other
+// governorates can place a provisional COD request pending manual review.
+function shippingQuote(
   settings: Record<string, unknown>,
   governorate: string,
   net: number,
 ) {
-  const zones = (settings.shipping_zones || []) as ShippingZone[];
-  // An explicitly configured wildcard zone provides a flat shipping fee
-  // for manually entered governorates. Specific zones take precedence.
   const normalized = governorate.trim();
-  requireCondition(normalized.length > 0, 400, "DELIVERY_UNAVAILABLE");
-  const rate =
-    zones.find((r) => r.active && r.governorate === normalized) ||
-    zones.find((r) => r.active && r.governorate === "*");
-  requireCondition(
-    rate && Number.isInteger(rate.fee) && rate.fee >= 0,
-    409,
-    "DELIVERY_UNAVAILABLE",
-  );
+  requireCondition(normalized.length > 0 && normalized.length <= 100, 400, "DELIVERY_UNAVAILABLE");
+  const zones = (settings.shipping_zones || []) as ShippingZone[];
+  const exact = zones.find((r) => r.active && r.governorate.trim() === normalized);
+  // Do not treat staging wildcard "*" as an approved/free shipping rate.
+  if (!exact) return { fee: 0, shippingReviewRequired: true };
+  requireCondition(Number.isSafeInteger(exact.fee) && exact.fee >= 0, 409, "DELIVERY_UNAVAILABLE");
   const threshold = settings.free_shipping_threshold;
-  return typeof threshold === "number" && threshold > 0 && net >= threshold
-    ? 0
-    : rate.fee;
+  const fee = typeof threshold === "number" && threshold > 0 && net >= threshold ? 0 : exact.fee;
+  return { fee, shippingReviewRequired: false };
 }
+
 export async function getCart(s: Session) {
   const c = await pool.query(
     "INSERT INTO carts(session_id) VALUES($1) ON CONFLICT(session_id) DO UPDATE SET session_id=EXCLUDED.session_id RETURNING id",
@@ -315,11 +311,13 @@ export async function checkout(
         await db.query("UPDATE coupons SET used=used+1 WHERE id=$1", [c.id]);
       }
     }
-    const fee = shippingFee(
+    const { fee, shippingReviewRequired } = shippingQuote(
       settings,
       delivery.governorate,
       subtotal - discount,
     );
+    // Online/manual prepayment cannot be initiated while the amount is unknown.
+    requireCondition(!shippingReviewRequired || data.payment === "cod", 409, "SHIPPING_REVIEW_COD_ONLY");
     const customer = (
       await db.query(
         "INSERT INTO customers(name,email,mobile) VALUES($1,$2,$3) RETURNING id",
@@ -345,9 +343,9 @@ export async function checkout(
         "SOL-" + randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase(),
       trackingToken = sign("tracking:" + id);
     await db.query(
-      `INSERT INTO orders(id,reference,session_id,customer_id,address_id,account_id,tracking_hash,idempotency_key,request_hash,status,payment_method,subtotal,discount,shipping,total,coupon_id,notes,locale,expires_at)
+      `INSERT INTO orders(id,reference,session_id,customer_id,address_id,account_id,tracking_hash,idempotency_key,request_hash,status,payment_method,subtotal,discount,shipping,total,coupon_id,notes,locale,expires_at,shipping_review_required)
        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,'pending',$10,$11,$12,$13,$14,$15,$16,$17,
-       CASE WHEN $10='paymob' THEN now()+interval '30 minutes' ELSE NULL END)`,
+       CASE WHEN $10='paymob' THEN now()+interval '30 minutes' ELSE NULL END,$18)`,
       [
         id,
         reference,
@@ -366,6 +364,7 @@ export async function checkout(
         couponId,
         delivery.notes,
         data.locale,
+        shippingReviewRequired,
       ],
     );
     for (const item of items) {
@@ -594,6 +593,9 @@ export async function changeOrder(actor: string, id: string, status: string) {
       )
     ).rows[0];
     requireCondition(o, 404, "ORDER_NOT_FOUND");
+    if (o.shipping_review_required) {
+      requireCondition(status === "cancelled", 409, "SHIPPING_REVIEW_REQUIRED");
+    }
     const allowed: Record<string, string[]> = {
       pending:
         o.payment_method === "cod"
@@ -675,11 +677,12 @@ export async function quote(s: Session, governorate: string, code: string) {
       discountAmount(cart.subtotal, c.type, c.value),
     );
   }
-  const fee = shippingFee(settings, governorate, cart.subtotal - discount);
+  const { fee, shippingReviewRequired } = shippingQuote(settings, governorate, cart.subtotal - discount);
   return {
     subtotal: cart.subtotal,
     discount,
     shipping: fee,
     total: cart.subtotal - discount + fee,
+    shippingReviewRequired,
   };
 }
