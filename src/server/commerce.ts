@@ -21,7 +21,13 @@ function shippingFee(
   net: number,
 ) {
   const zones = (settings.shipping_zones || []) as ShippingZone[];
-  const rate = zones.find((r) => r.active && r.governorate === governorate);
+  // An explicitly configured wildcard zone provides a flat shipping fee
+  // for manually entered governorates. Specific zones take precedence.
+  const normalized = governorate.trim();
+  requireCondition(normalized.length > 0, 400, "DELIVERY_UNAVAILABLE");
+  const rate =
+    zones.find((r) => r.active && r.governorate === normalized) ||
+    zones.find((r) => r.active && r.governorate === "*");
   requireCondition(
     rate && Number.isInteger(rate.fee) && rate.fee >= 0,
     409,
