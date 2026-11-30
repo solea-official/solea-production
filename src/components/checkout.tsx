@@ -428,24 +428,16 @@ export function Checkout({ data }: { data: StoreData }) {
                   ))}
                   <label>
                     {t("Governorate", "المحافظة")}
-                    <select
+                    <input
                       name="governorate"
+                      type="text"
                       value={governorate}
                       onChange={(e) => setGovernorate(e.target.value)}
+                      placeholder={t("Write your governorate", "اكتب المحافظة بنفسك")}
+                      autoComplete="address-level1"
+                      maxLength={150}
                       required
-                    >
-                      <option value="">
-                        {t("Select your delivery area", "اختاري منطقة التوصيل")}
-                      </option>
-                      {data.settings.shipping_zones
-                        .filter((r) => r.active)
-                        .map((r) => (
-                          <option key={r.governorate} value={r.governorate}>
-                            {r.governorate}
-                            {r.zone ? ` · ${r.zone}` : ""}
-                          </option>
-                        ))}
-                    </select>
+                    />
                   </label>
                   {[
                     ["city", "City", "المدينة"],
