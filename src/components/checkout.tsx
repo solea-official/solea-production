@@ -10,6 +10,39 @@ import { useStore, ErrorMessage } from "./provider";
 import { PageTitle } from "./storefront";
 import { Icon } from "./brand";
 import { ManualPayment, ReceivingNumber } from "./manual-payment";
+// Egyptian governorates shown in the checkout dropdown.
+// Values preserve the common names used by the existing shipping settings
+// where possible, so previously configured shipping fees keep matching.
+const EGYPT_GOVERNORATES = [
+  { label: "القاهرة", value: "القاهرة" },
+  { label: "الجيزة", value: "الجيزة" },
+  { label: "الإسكندرية", value: "الاسكندرية" },
+  { label: "القليوبية", value: "القليوبية" },
+  { label: "الشرقية", value: "الشرقية" },
+  { label: "الدقهلية", value: "الدقاهلية" },
+  { label: "الغربية", value: "الغربية" },
+  { label: "المنوفية", value: "المنوفية" },
+  { label: "البحيرة", value: "البحيرة" },
+  { label: "كفر الشيخ", value: "كفر الشيخ" },
+  { label: "دمياط", value: "دمياط" },
+  { label: "بورسعيد", value: "بورسعيد" },
+  { label: "الإسماعيلية", value: "الاسماعيلية" },
+  { label: "السويس", value: "السويس" },
+  { label: "شمال سيناء", value: "شمال سيناء" },
+  { label: "جنوب سيناء", value: "جنوب سيناء" },
+  { label: "البحر الأحمر", value: "البحر الأحمر" },
+  { label: "الفيوم", value: "الفيوم" },
+  { label: "بني سويف", value: "بني سويف" },
+  { label: "المنيا", value: "المنيا" },
+  { label: "أسيوط", value: "أسيوط" },
+  { label: "سوهاج", value: "سوهاج" },
+  { label: "قنا", value: "قنا" },
+  { label: "الأقصر", value: "الأقصر" },
+  { label: "أسوان", value: "أسوان" },
+  { label: "الوادي الجديد", value: "الوادي الجديد" },
+  { label: "مطروح", value: "مطروح" },
+] as const;
+
 export function CartPage() {
   const { t, locale } = useStore();
   const [cart, setCart] = useState<Cart | null>(null),
@@ -428,16 +461,26 @@ export function Checkout({ data }: { data: StoreData }) {
                   ))}
                   <label>
                     {t("Governorate", "المحافظة")}
-                    <input
+                    <select
                       name="governorate"
-                      type="text"
                       value={governorate}
                       onChange={(e) => setGovernorate(e.target.value)}
-                      placeholder={t("Write your governorate", "اكتب المحافظة بنفسك")}
                       autoComplete="address-level1"
-                      maxLength={150}
                       required
-                    />
+                    >
+                      <option value="" disabled>
+                        {t("Select your governorate", "اختار المحافظة")}
+                      </option>
+                      {governorate &&
+                        !EGYPT_GOVERNORATES.some((g) => g.value === governorate) && (
+                          <option value={governorate}>{governorate}</option>
+                        )}
+                      {EGYPT_GOVERNORATES.map((g) => (
+                        <option key={g.value} value={g.value}>
+                          {g.label}
+                        </option>
+                      ))}
+                    </select>
                   </label>
                   {[
                     ["city", "City", "المدينة"],
