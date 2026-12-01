@@ -408,6 +408,41 @@ export async function adminApi(
         data,
       );
     }
+    if (action === "set-shipping") {
+      await admin(req, "payments");
+      const d = z.object({
+        fee: z.number().int().min(0).max(10000000), // integer piasters
+        customerConfirmed: z.literal(true),
+      }).strict().parse(await body());
+      await transaction(async (db) => {
+        const o = (await db.query(
+          "SELECT o.*,p.status payment_status FROM orders o JOIN payments p ON p.order_id=o.id WHERE o.id=$1 FOR UPDATE OF o,p",
+          [id],
+        )).rows[0];
+        requireCondition(
+          o && o.shipping_review_required && o.status === "pending" &&
+          o.payment_method === "cod" && o.payment_status === "cod_pending",
+          409, "SHIPPING_REVIEW_UNAVAILABLE",
+        );
+        const total = o.subtotal - o.discount + d.fee;
+        requireCondition(Number.isSafeInteger(total) && total > 0, 400, "INVALID_TOTAL");
+        await db.query(
+          "UPDATE orders SET shipping=$1,total=$2,shipping_review_required=false,updated_at=now() WHERE id=$3",
+          [d.fee, total, id],
+        );
+        await db.query(
+          "UPDATE payments SET amount=$1,updated_at=now() WHERE order_id=$2",
+          [total, id],
+        );
+        await audit(db, user.id, "order.shipping-confirmed", "orders", id, {
+          previousShipping: o.shipping,
+          shipping: d.fee,
+          total,
+          customerConfirmed: true,
+        });
+      });
+      return { ok: true };
+    }
     if (action === "collect-cod") {
       await admin(req, "payments");
       await transaction(async (db) => {

@@ -1,11 +1,15 @@
+
 import { z } from "zod";
+
 export const uuid = z.uuid();
 const short = z.string().trim().min(1).max(150);
 const text = z.string().trim().max(8000);
+
 export const email = z
   .email()
   .max(254)
   .transform((v) => v.toLowerCase());
+
 export const password = z
   .string()
   .min(12)
@@ -14,7 +18,9 @@ export const password = z
   .regex(/[a-z]/)
   .regex(/[0-9]/)
   .refine((v) => Buffer.byteLength(v, "utf8") <= 72);
+
 export const phone = z.string().regex(/^01[0125][0-9]{8}$/);
+
 export const loginSchema = z
   .object({
     email,
@@ -25,6 +31,7 @@ export const loginSchema = z
       .refine((v) => Buffer.byteLength(v, "utf8") <= 72),
   })
   .strict();
+
 export const productSchema = z
   .object({
     sku: short,
@@ -51,6 +58,7 @@ export const productSchema = z
     seo_description: z.string().max(300),
   })
   .strict();
+
 export const settingsSchema = z
   .object({
     enabled: z.boolean(),
@@ -78,12 +86,13 @@ export const settingsSchema = z
       .nullable(),
   })
   .strict();
+
 export const checkoutSchema = z
   .object({
     idempotencyKey: uuid,
     fullName: short,
     mobile: phone,
-    email,
+    email: email.or(z.literal("")).default(""),
     governorate: short,
     city: short,
     street: z.string().trim().min(3).max(300),
@@ -151,6 +160,7 @@ export const savedAddressSchema = z
     is_default: z.boolean(),
   })
   .strict();
+
 export const couponSchema = z
   .object({
     code: z
@@ -169,6 +179,7 @@ export const couponSchema = z
   .strict()
   .refine((v) => v.type !== "percent" || v.value <= 10000)
   .refine((v) => !v.starts_at || !v.ends_at || v.starts_at < v.ends_at);
+
 export const contentSchema = z
   .object({
     key: z
@@ -182,6 +193,7 @@ export const contentSchema = z
     published: z.boolean(),
   })
   .strict();
+
 export const webhookSchema = z
   .object({
     eventId: z.string().min(1).max(150),
@@ -192,6 +204,7 @@ export const webhookSchema = z
     currency: z.literal("EGP"),
   })
   .strict();
+
 export const shippingWebhookSchema = z
   .object({
     eventId: z.string().min(1).max(150),

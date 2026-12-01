@@ -1050,6 +1050,25 @@ function OrderAdmin({
         <p>
           {t("Total", "الإجمالي")}: {currency(Number(o.total), locale)}
         </p>
+        {Boolean(o.shipping_review_required) && (
+          <form className="panel" onSubmit={async (e) => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            const fee = parseMoney(str(f.get("shippingFee")));
+            if (fee === null || fee < 0) return;
+            if (!confirm(t("Have you confirmed the final delivery fee and total with the customer?", "هل أكدت مصاريف الشحن والإجمالي النهائي مع العميل؟"))) return;
+            await mutate("set-shipping", { fee, customerConfirmed: true });
+          }}>
+            <p className="notice">{t("Delivery fee requires manual review. Contact the customer and confirm the final total before saving.", "مصاريف الشحن تحت المراجعة. تواصل مع العميل وأكد الإجمالي النهائي قبل الحفظ.")}</p>
+            <label>
+              {t("Approved shipping fee (EGP)", "رسوم الشحن المعتمدة (جنيه)")}
+              <input name="shippingFee" type="number" min="0" max="100000" step="0.01" required />
+            </label>
+            <button className="button" type="submit" disabled={!canVerify || o.payment_method !== "cod" || o.status !== "pending"}>
+              {t("Confirm fee with customer and save", "تأكيد الرسوم مع العميل وحفظها")}
+            </button>
+          </form>
+        )}
         {o.transferred_amount != null && <p>{t("Transferred amount", "المبلغ المحوّل")}: {currency(Number(o.transferred_amount),locale)} · {Number(o.transferred_amount)===Number(o.total)?t("Matches order total", "يطابق إجمالي الطلب"):t("Amount mismatch", "المبلغ غير مطابق")}</p>}
         <form
           className="input-row"
