@@ -26,11 +26,12 @@ function shippingQuote(
   requireCondition(normalized.length > 0 && normalized.length <= 100, 400, "DELIVERY_UNAVAILABLE");
   const zones = (settings.shipping_zones || []) as ShippingZone[];
   const exact = zones.find((r) => r.active && r.governorate.trim() === normalized);
-  // Do not treat staging wildcard "*" as an approved/free shipping rate.
-  if (!exact) return { fee: 0, shippingReviewRequired: true };
-  requireCondition(Number.isSafeInteger(exact.fee) && exact.fee >= 0, 409, "DELIVERY_UNAVAILABLE");
+  // Prefer a governorate-specific rate; use the configured all-governorates rate otherwise.
+  const approved = exact || zones.find((r) => r.active && r.governorate.trim() === "*");
+  if (!approved) return { fee: 0, shippingReviewRequired: true };
+  requireCondition(Number.isSafeInteger(approved.fee) && approved.fee >= 0, 409, "DELIVERY_UNAVAILABLE");
   const threshold = settings.free_shipping_threshold;
-  const fee = typeof threshold === "number" && threshold > 0 && net >= threshold ? 0 : exact.fee;
+  const fee = typeof threshold === "number" && threshold > 0 && net >= threshold ? 0 : approved.fee;
   return { fee, shippingReviewRequired: false };
 }
 
