@@ -621,12 +621,23 @@ export function Checkout({ data }: { data: StoreData }) {
                     <strong>{currency(v as number, locale)}</strong>
                   </div>
                 ))}
-              <p className="small">
-                {t(
-                  "Shipping configured for the selected area",
-                  "الشحن حسب المنطقة المختارة",
-                )}
-              </p>
+<p className="small">
+  {governorate &&
+  data.settings.shipping_zones.some(
+    (zone) =>
+      zone.active &&
+      (zone.governorate === governorate ||
+        zone.governorate === "*"),
+  )
+    ? t(
+        "Shipping calculated for your selected area.",
+        "تم حساب الشحن للمنطقة المختارة.",
+      )
+    : t(
+        "Shipping fee pending review. We will confirm the final total with you before processing your order.",
+        "مصاريف الشحن قيد المراجعة. سنتواصل معك لتأكيد الإجمالي النهائي قبل تجهيز الطلب.",
+      )}
+</p>
               <button
                 className="button full"
                 disabled={
