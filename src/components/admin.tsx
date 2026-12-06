@@ -191,6 +191,17 @@ export function Admin({
   const router = useRouter();
   const section = path[0] || "dashboard",
     id = path[1];
+  const [darkMode, setDarkMode] = useState(false);
+  useEffect(() => {
+    try { setDarkMode(window.localStorage.getItem("solea-admin-theme") === "dark"); } catch {}
+  }, []);
+  function toggleDarkMode() {
+    setDarkMode(previous => {
+      const next = !previous;
+      try { window.localStorage.setItem("solea-admin-theme", next ? "dark" : "light"); } catch {}
+      return next;
+    });
+  }
   const [data, setData] = useState<unknown>(null),
     [error, setError] = useState(""),
     [search, setSearch] = useState(""),
@@ -228,11 +239,11 @@ export function Admin({
   }
   const rows = Array.isArray(data) ? (data as Row[]) : [];
   return (
-    <div className="wrap admin-layout">
+    <div className="wrap admin-layout solea-approved-dashboard" data-admin-theme={darkMode ? "dark" : "light"}>
       <aside className="admin-sidebar">
         <div className="solea-admin-identity">
           <span className="solea-admin-emblem">S<span>✦</span></span>
-          <span><strong>SOLÉA</strong><small>CONTROL PANEL</small></span>
+          <span><strong>SOLÉA</strong><small>ADMIN PANEL</small></span>
         </div>
         <nav>
           {sections
@@ -264,11 +275,11 @@ export function Admin({
         </div>
       </aside>
       <div className="admin-main">
-        <div className="solea-admin-topline"><span>SOLÉA / {sections.find((x) => x[0] === section)?.[1] || "Administration"}</span><span className="solea-admin-live"><span /> Live store</span></div>
+        <div className="solea-admin-topline"><span>{section === "dashboard" ? "MANAGEMENT OVERVIEW" : "SOLÉA / " + (sections.find((x) => x[0] === section)?.[1] || "Administration")}</span><div className="solea-admin-top-actions"><button type="button" className="solea-theme-switch" onClick={toggleDarkMode} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={darkMode}><span aria-hidden="true">{darkMode ? "☀" : "☾"}</span>{darkMode ? "Light Mode" : "Dark Mode"}</button><span className="solea-admin-date">{new Date().toLocaleDateString("en-GB", {day:"2-digit",month:"short",year:"numeric"})}</span></div></div>
         <div className="section-heading">
           <div>
-            <h1>{section === "dashboard" ? "Welcome to SOLÉA" : sections.find((x) => x[0] === section)?.[1] || "Administration"}</h1>
-            {section === "dashboard" && <p className="solea-admin-subtitle">Your store performance at a glance.</p>}
+            <h1>{section === "dashboard" ? "Welcome to SOLÉA 👋" : sections.find((x) => x[0] === section)?.[1] || "Administration"}</h1>
+            {section === "dashboard" && <p className="solea-admin-subtitle">Here’s a snapshot of your store’s performance.</p>}
           </div>
           {section === "products" && !id && (
             <Link className="button" href="/ops-portal/products/new">
@@ -469,8 +480,10 @@ function Dashboard({ data }: { data: Row }) {
   const { locale } = useStore();
   const metrics = (data.metrics || {}) as Row;
   const statusRows = (Array.isArray(data.orders) ? data.orders : []) as Row[];
+  const recentOrders = (Array.isArray(data.recentOrders) ? data.recentOrders : []) as Row[];
+  const dailySales = (Array.isArray(data.dailySales) ? data.dailySales : []) as Row[];
   const total = Number(metrics.total_orders || 0);
-  const colors: Record<string, string> = {delivered: "#36885a", processing: "#3e91ca", shipped: "#6e5aae", pending: "#e7ae42", cancelled: "#d86868"};
+  const colors: Record<string, string> = {delivered: "#23a37f", processing: "#5e9deb", shipped: "#9377dc", pending: "#e5ad49", cancelled: "#ed6868"};
   const grouped = statusRows.map(r => ({status: str(r.status), count: Number(r.order_count || 0)})).filter(r => r.count > 0);
   let offset = 0;
   const segments = grouped.map(r => {
@@ -480,44 +493,53 @@ function Dashboard({ data }: { data: Row }) {
   });
   const ring = total ? `conic-gradient(${segments.join(", ")})` : "#e7e8e1";
   const kpis = [
-    {label: "Confirmed revenue", value: currency(Number(metrics.revenue || 0), locale), tone: "navy", icon: "▥"},
-    {label: "Total orders", value: str(total), tone: "green", icon: "▤"},
-    {label: "Active products", value: str(data.products ?? 0), tone: "purple", icon: "◈"},
-    {label: "Units ordered", value: str(metrics.units_ordered ?? 0), tone: "blue", icon: "▣"},
+    {label: "Total Sales", value: currency(Number(metrics.revenue || 0), locale), tone: "navy", icon: "▥", note: "Confirmed payments"},
+    {label: "Total Orders", value: str(total), tone: "green", icon: "▤", note: "Reported orders"},
+    {label: "Products", value: str(data.products ?? 0), tone: "purple", icon: "◈", note: "Active products"},
+    {label: "Units Ordered", value: str(metrics.units_ordered ?? 0), tone: "blue", icon: "▣", note: "Units in orders"},
   ];
+  // This chart uses only server-reported paid sales; never invent series values.
+  const amounts = dailySales.map(r => Number(r.total || 0) / 100);
+  const max = Math.max(1, ...amounts);
+  const chartPoints = amounts.map((v, i) => `${40 + (i / Math.max(1, amounts.length - 1)) * 560},${207 - (v / max) * 170}`).join(" ");
+  const chartArea = chartPoints ? `40,207 ${chartPoints} 600,207` : "";
   return (
     <div className="solea-dashboard">
-      <div className="solea-dashboard-period">
-        <span>STORE OVERVIEW</span>
-        <span>Reporting period: {str((data.reporting as Row | undefined)?.starts_at) || "All history"}</span>
-      </div>
       <div className="solea-kpi-grid">
         {kpis.map(k => <div className={`solea-kpi solea-kpi-${k.tone}`} key={k.label}>
           <div className="solea-kpi-header"><span>{k.label}</span><span className="solea-kpi-icon" aria-hidden="true">{k.icon}</span></div>
-          <strong>{k.value}</strong>
+          <strong>{k.value}</strong><small>{k.note}</small>
         </div>)}
       </div>
       <div className="solea-analytics-grid">
         <section className="solea-analytics-panel">
-          <div className="solea-panel-title"><h2>Order performance</h2><span>All reported orders</span></div>
-          <div className="solea-order-summaries">
-            <div><span>Pending</span><strong>{str(metrics.pending_orders ?? 0)}</strong></div>
-            <div><span>Delivered</span><strong>{str(metrics.delivered_orders ?? 0)}</strong></div>
-            <div><span>Cancelled</span><strong>{str(metrics.cancelled_orders ?? 0)}</strong></div>
-          </div>
-          <div className="solea-performance-note">Order counts are based on real store data. Sales trends are not available in the current dashboard API.</div>
-          <Link className="solea-panel-link" href="/ops-portal/orders">View all orders →</Link>
+          <div className="solea-panel-title"><div><h2>Sales Overview</h2><p>Confirmed sales during the last 30 days</p></div><span>Last 30 days</span></div>
+          {dailySales.length ? <svg className="solea-sales-chart" viewBox="0 0 640 250" role="img" aria-label="Daily confirmed sales for the past thirty days">
+            <defs><linearGradient id="solea-sales-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9774d5" stopOpacity=".25"/><stop offset="1" stopColor="#9774d5" stopOpacity="0"/></linearGradient></defs>
+            {[37,79,122,164,207].map(y=><line key={y} x1="40" x2="600" y1={y} y2={y} stroke="currentColor" opacity=".09" />)}
+            <polygon points={chartArea} fill="url(#solea-sales-fade)" />
+            <polyline points={chartPoints} stroke="#9474d1" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            <text x="40" y="240">{str(dailySales[0]?.day).slice(0, 10)}</text><text x="495" y="240">{str(dailySales[dailySales.length-1]?.day).slice(0, 10)}</text>
+          </svg> : <p className="solea-empty-chart">No confirmed sales in the last 30 days.</p>}
+          <Link href="/ops-portal/orders" className="solea-panel-link">View all orders →</Link>
         </section>
         <section className="solea-analytics-panel">
-          <div className="solea-panel-title"><h2>Order status</h2><span>Breakdown</span></div>
+          <div className="solea-panel-title"><div><h2>Order Status</h2><p>Orders by fulfillment stage</p></div></div>
           <div className="solea-status-content">
-            <div className="solea-status-ring" style={{ background: ring }} role="img" aria-label={`Order status breakdown for ${total} orders`}><div><strong>{total}</strong><span>Orders</span></div></div>
+            <div className="solea-status-ring" style={{ background: ring }} role="img" aria-label={`Status breakdown for ${total} orders`}><div><strong>{total}</strong><span>Total orders</span></div></div>
             <div className="solea-status-legend">{grouped.length ? grouped.map(r => <div key={r.status}><span className="solea-legend-dot" style={{background:colors[r.status] || "#97a28e"}}/><span>{r.status.replace(/_/g," ")}</span><strong>{r.count}</strong></div>) : <span>No orders yet</span>}</div>
           </div>
         </section>
       </div>
       <section className="solea-analytics-panel solea-dashboard-details">
-        <div className="solea-panel-title"><h2>Operations summary</h2><Link className="solea-panel-link" href="/ops-portal/orders">Manage orders →</Link></div>
+        <div className="solea-panel-title"><div><h2>Recent Orders</h2><p>Latest orders in the store</p></div><Link href="/ops-portal/orders" className="solea-panel-link">View All →</Link></div>
+        <div className="table-scroll"><table className="solea-recent-table"><thead><tr><th>Order</th><th>Date</th><th>Amount</th><th>Status</th><th>Open</th></tr></thead><tbody>
+          {recentOrders.map(order=><tr key={str(order.id)}><td>{str(order.reference)}</td><td>{str(order.created_at).slice(0,10)}</td><td>{currency(Number(order.total || 0),locale)}</td><td><span className={`solea-order-status solea-order-status-${str(order.status)}`}>{str(order.status)}</span></td><td><Link href={`/ops-portal/orders/${encodeURIComponent(str(order.id))}`}>Details →</Link></td></tr>)}
+          {!recentOrders.length && <tr><td colSpan={5}>No recent orders to display.</td></tr>}
+        </tbody></table></div>
+      </section>
+      <section className="solea-analytics-panel solea-dashboard-details">
+        <div className="solea-panel-title"><h2>Operations Summary</h2></div>
         <div className="solea-operations-grid">
           <div><span>Pending payments</span><strong>{str(metrics.pending_payments ?? 0)}</strong></div>
           <div><span>Integration jobs needing attention</span><strong>{str(data.jobs ?? 0)}</strong></div>
@@ -527,6 +549,7 @@ function Dashboard({ data }: { data: Row }) {
     </div>
   );
 }
+
 const labels: Record<string, string> = {
   name_en: "الاسم بالإنجليزية",
   name_ar: "الاسم بالعربية",
