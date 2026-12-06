@@ -2164,3 +2164,125 @@ html[dir="rtl"] .summary-card h2 {
 .bundle-offer p { margin-block: 0 10px; }
 .bundle-offer strong { display: block; margin-bottom: 10px; }
 .bundle-offer .button { width: 100%; }
+
+/* SOLÉA operations dashboard redesign — frontend only */
+.admin-layout { width:min(1540px, calc(100% - 40px)); max-width:none; grid-template-columns:245px minmax(0,1fr); gap:0; padding-block:26px 80px; align-items:stretch; }
+.admin-sidebar { background:#0d2131; color:#e8e9d9; border-radius:15px 0 0 15px; padding:32px 17px 24px; top:20px; min-height:735px; }
+.solea-admin-identity { display:flex;align-items:center;gap:12px;padding:0 13px 26px;border-bottom:1px solid #ffffff24; }
+.solea-admin-emblem { width:47px;height:47px;display:grid;place-items:center;position:relative;border:1px solid #b49d6c;border-radius:12px;color:#dfcca5;font:32px var(--serif); }
+.solea-admin-emblem span { position:absolute;right:7px;top:6px;font:10px sans-serif; }
+.solea-admin-identity strong { display:block;font:24px var(--serif);letter-spacing:.04em;color:#fffaf0; }
+.solea-admin-identity small { display:block;font-size:9px;letter-spacing:.19em;color:#b7c1c9; }
+.admin-sidebar nav { margin:30px 0 26px;gap:4px; }
+.admin-sidebar nav a { display:flex;align-items:center;gap:13px;color:#c8d3da;border-radius:9px;padding:12px 13px;font-size:13px; }
+.admin-sidebar nav a:hover { background:#ffffff13;color:#fff; }
+.admin-sidebar nav a[aria-current] { background:linear-gradient(110deg,#e9b457,#c88c33); color:#162d33;font-weight:700; }
+.solea-nav-icon { font-size:18px;width:21px;text-align:center;opacity:.9; }
+.admin-sidebar > .text-link { color:#f2d4a2;margin:0 13px 22px; }
+.solea-admin-profile { display:flex;align-items:center;gap:10px;padding:16px 8px 0;border-top:1px solid #ffffff24; }
+.solea-admin-avatar { width:35px;height:35px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;background:#3d5260;color:white;font-weight:700; }
+.solea-admin-profile b {display:block;font-size:11px;color:#fff;}
+.solea-admin-profile small {display:block;font-size:10px;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b3c3c8;}
+.admin-main {background:#f8f9f6;padding:31px 36px 60px;border:1px solid #e4e7df;border-left:0;border-radius:0 15px 15px 0;min-width:0;}
+.solea-admin-topline {display:flex;justify-content:space-between;gap:15px;font-size:11px;color:#75827a;letter-spacing:.02em;margin-bottom:30px;}
+.solea-admin-live {display:flex;align-items:center;gap:8px;font-weight:600;color:#466b53;}
+.solea-admin-live span {width:7px;height:7px;background:#49aa76;border-radius:50%;}
+.admin-main .section-heading {margin-bottom:25px;}
+.admin-main .section-heading h1 {font:clamp(27px,3vw,38px) var(--serif);color:#1c3430;margin:0;}
+.solea-admin-subtitle {font-size:13px;color:#7b867e;margin:8px 0 0;}
+.solea-dashboard-period {display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:17px;font-size:11px;color:#7b867e;}
+.solea-dashboard-period span:first-child {letter-spacing:.19em;font-weight:800;color:#5f7467;}
+.solea-kpi-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px;}
+.solea-kpi {min-height:130px;border-radius:13px;padding:18px 18px 16px;color:#fff;box-shadow:0 4px 15px #12271b0e;}
+.solea-kpi-navy {background:linear-gradient(135deg,#142f45,#0d2132);}
+.solea-kpi-green {background:linear-gradient(135deg,#3c946b,#27734e);}
+.solea-kpi-purple {background:linear-gradient(135deg,#7962b4,#604695);}
+.solea-kpi-blue {background:linear-gradient(135deg,#466db6,#315b97);}
+.solea-kpi-header {display:flex;align-items:start;justify-content:space-between;gap:8px;font-size:12px;opacity:.95;}
+.solea-kpi-icon {font-size:26px;line-height:1;opacity:.8;}
+.solea-kpi strong {font:700 clamp(21px,2.1vw,32px) var(--serif);display:block;margin-top:18px;overflow-wrap:anywhere;}
+.solea-analytics-grid {display:grid;grid-template-columns:1.15fr 1fr;gap:18px;margin-bottom:18px;}
+.solea-analytics-panel {background:white;border:1px solid #e9ebe4;border-radius:14px;padding:23px;min-width:0;}
+.solea-panel-title {display:flex;justify-content:space-between;align-items:start;gap:15px;margin-bottom:27px;}
+.solea-panel-title h2 {font:600 18px sans-serif;color:#23372f;margin:0;}
+.solea-panel-title>span {font-size:11px;color:#8b968d;}
+.solea-order-summaries {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.solea-order-summaries div {background:#f7f8f5;padding:17px 12px;border-radius:10px;}
+.solea-order-summaries span,.solea-operations-grid span {display:block;color:#7a877f;font-size:12px;}
+.solea-order-summaries strong,.solea-operations-grid strong {display:block;font:700 29px var(--serif);margin-top:9px;color:#243c33;}
+.solea-performance-note {font-size:12px;color:#7f8c81;line-height:1.6;margin:21px 0 12px;}
+.solea-panel-link {font-size:12px;font-weight:700;color:#2e7e56;text-decoration:none;}
+.solea-status-content {display:flex;gap:23px;align-items:center;justify-content:space-around;flex-wrap:wrap;}
+.solea-status-ring {width:170px;height:170px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;}
+.solea-status-ring>div {width:118px;height:118px;border-radius:50%;background:white;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.solea-status-ring strong {font:700 37px var(--serif);color:#273a34;line-height:1.1;}
+.solea-status-ring span {font-size:12px;color:#8b958c;}
+.solea-status-legend {display:grid;gap:12px;min-width:125px;flex:1;max-width:205px;}
+.solea-status-legend>div {display:flex;align-items:center;gap:9px;font-size:12px;color:#53635b;text-transform:capitalize;}
+.solea-status-legend strong {margin-left:auto;color:#273b33;}
+.solea-legend-dot {height:9px;width:9px;flex-shrink:0;border-radius:50%;}
+.solea-dashboard-details .solea-panel-title {margin-bottom:18px;}
+.solea-operations-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;}
+.solea-operations-grid>div {border:1px solid #ebeee8;border-radius:10px;padding:18px;}
+@media(max-width:1100px) {.solea-kpi-grid {grid-template-columns:repeat(2,minmax(0,1fr));}.solea-analytics-grid {grid-template-columns:1fr;}.admin-main{padding:24px;}}
+@media(max-width:760px) {.admin-layout{width:calc(100% - 24px);grid-template-columns:1fr;padding-top:15px;}.admin-sidebar{position:static;min-height:0;border-radius:13px 13px 0 0;padding:17px;}.admin-sidebar nav{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;margin:15px 0;}.admin-sidebar nav a{white-space:nowrap;}.solea-admin-profile{display:none;}.admin-main{border:1px solid #e4e7df;border-radius:0 0 13px 13px;padding:21px 16px;}.solea-dashboard-period{align-items:start;flex-direction:column;}.solea-operations-grid{grid-template-columns:1fr;}.solea-status-ring{width:150px;height:150px;}.solea-status-ring>div{width:105px;height:105px;}}
+@media(max-width:470px) {.solea-kpi-grid{gap:9px;}.solea-kpi{padding:14px;min-height:118px;}.solea-kpi strong{font-size:22px;}.solea-order-summaries{grid-template-columns:1fr;}.solea-panel-title{flex-direction:column;}.solea-admin-topline{margin-bottom:18px;}}
+
+/* Approved SOLÉA control-panel style: isolated from the customer storefront. */
+.solea-approved-dashboard{--admin-bg:#f5f7fb;--admin-panel:#fff;--admin-ink:#172b43;--admin-muted:#8390a2;--admin-line:#e8edf2;--admin-soft:#f7f8fb;--admin-link:#284b77;font-family:Inter,"Segoe UI",Arial,sans-serif}
+.solea-approved-dashboard .admin-sidebar{background:#0b1c30;border-radius:15px 0 0 15px}
+.solea-approved-dashboard .admin-sidebar nav a[aria-current]{background:#d3ab58;color:#112a40}
+.solea-approved-dashboard .admin-main{background:var(--admin-bg);color:var(--admin-ink);border-color:var(--admin-line)}
+.solea-approved-dashboard .solea-admin-topline{align-items:center;margin-bottom:12px;color:#b18e49;font-size:11px;font-weight:750;letter-spacing:.16em}
+.solea-approved-dashboard .admin-main .section-heading h1{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:clamp(25px,3vw,33px);font-weight:800;color:var(--admin-ink)}
+.solea-approved-dashboard .solea-admin-subtitle{color:var(--admin-muted)}
+.solea-admin-top-actions{display:flex;align-items:center;gap:10px}
+.solea-admin-date,.solea-theme-switch{font-size:12px;letter-spacing:0;font-weight:650;border:1px solid var(--admin-line);background:var(--admin-panel);color:var(--admin-ink);border-radius:10px;padding:10px 12px}
+.solea-theme-switch{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.solea-theme-switch:hover{border-color:#cfa85b}
+.solea-theme-switch:focus-visible{outline:3px solid #cfa85b;outline-offset:2px}
+.solea-approved-dashboard .solea-kpi{min-height:150px;padding:22px;border-radius:15px}
+.solea-approved-dashboard .solea-kpi-navy{background:linear-gradient(125deg,#173c5b,#0c2541)}
+.solea-approved-dashboard .solea-kpi-green{background:linear-gradient(125deg,#249b7e,#0b735f)}
+.solea-approved-dashboard .solea-kpi-purple{background:linear-gradient(125deg,#926bd1,#6845ae)}
+.solea-approved-dashboard .solea-kpi-blue{background:linear-gradient(125deg,#5188d7,#3165b2)}
+.solea-approved-dashboard .solea-kpi strong{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:clamp(19px,2vw,28px);font-weight:800}
+.solea-kpi small{display:block;margin-top:8px;opacity:.75;font-size:10px}
+.solea-approved-dashboard .solea-analytics-grid{grid-template-columns:1.5fr 1fr;gap:18px}
+.solea-approved-dashboard .solea-analytics-panel{background:var(--admin-panel);border:1px solid var(--admin-line);border-radius:17px;box-shadow:0 10px 25px #0d1a3008}
+.solea-approved-dashboard .solea-panel-title{margin-bottom:18px}
+.solea-approved-dashboard .solea-panel-title h2{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:17px;font-weight:750;color:var(--admin-ink)}
+.solea-approved-dashboard .solea-panel-title p{color:var(--admin-muted);font-size:12px;margin:3px 0 0}
+.solea-approved-dashboard .solea-panel-title>span{color:var(--admin-muted)}
+.solea-sales-chart{width:100%;height:auto;min-height:205px;max-height:310px;display:block;overflow:visible;color:var(--admin-ink)}
+.solea-sales-chart text{font:11px Inter,"Segoe UI",Arial,sans-serif;fill:var(--admin-muted)}
+.solea-empty-chart{height:220px;display:grid;place-items:center;color:var(--admin-muted);text-align:center}
+.solea-approved-dashboard .solea-status-ring>div{background:var(--admin-panel)}
+.solea-approved-dashboard .solea-status-ring strong,.solea-approved-dashboard .solea-status-legend strong{color:var(--admin-ink)}
+.solea-approved-dashboard .solea-status-ring span,.solea-approved-dashboard .solea-status-legend>div{color:var(--admin-muted)}
+.solea-approved-dashboard .solea-panel-link{color:var(--admin-link)}
+.solea-approved-dashboard .solea-operations-grid>div{border-color:var(--admin-line);background:var(--admin-soft)}
+.solea-approved-dashboard .solea-operations-grid span{color:var(--admin-muted)}
+.solea-approved-dashboard .solea-operations-grid strong{color:var(--admin-ink)}
+.solea-recent-table{width:100%;border-collapse:collapse}
+.solea-recent-table th{text-align:left;color:var(--admin-muted);background:var(--admin-soft);font-size:12px;padding:12px}
+.solea-recent-table td{padding:13px 12px;border-bottom:1px solid var(--admin-line);font-size:12px;color:var(--admin-ink)}
+.solea-recent-table a{font-weight:700;color:var(--admin-link)}
+.solea-order-status{padding:5px 10px;border-radius:30px;background:#eff1f4;text-transform:capitalize;font-size:11px}
+.solea-order-status-delivered{background:#dbf6e9;color:#16714f}
+.solea-order-status-processing,.solea-order-status-shipped{background:#dbe9ff;color:#22578c}
+.solea-order-status-pending{background:#fff0ca;color:#8e6208}
+.solea-order-status-cancelled{background:#ffe2e4;color:#9e343d}
+/* Dark mode is scoped to the admin layout, leaving public store pages untouched. */
+.solea-approved-dashboard[data-admin-theme="dark"]{--admin-bg:#0a111d;--admin-panel:#152337;--admin-ink:#ebf1fb;--admin-muted:#a3b3c7;--admin-line:#34465d;--admin-soft:#1c2d42;--admin-link:#b4cbff;color-scheme:dark}
+.solea-approved-dashboard[data-admin-theme="dark"] .admin-sidebar{background:#071220}
+.solea-approved-dashboard[data-admin-theme="dark"] .admin-main .panel,.solea-approved-dashboard[data-admin-theme="dark"] .admin-main .table-scroll{background:var(--admin-panel);border-color:var(--admin-line);color:var(--admin-ink)}
+.solea-approved-dashboard[data-admin-theme="dark"] .admin-main table th{background:var(--admin-soft);color:var(--admin-muted)}
+.solea-approved-dashboard[data-admin-theme="dark"] .admin-main table td{color:var(--admin-ink);border-color:var(--admin-line)}
+.solea-approved-dashboard[data-admin-theme="dark"] .admin-main input,.solea-approved-dashboard[data-admin-theme="dark"] .admin-main select,.solea-approved-dashboard[data-admin-theme="dark"] .admin-main textarea{background:var(--admin-soft);border-color:var(--admin-line);color:var(--admin-ink)}
+.solea-approved-dashboard[data-admin-theme="dark"] .solea-order-status{background:#2c405a;color:#e5edf9}
+.solea-approved-dashboard[data-admin-theme="dark"] .solea-order-status-delivered{background:#174b3a;color:#b6f6d3}
+.solea-approved-dashboard[data-admin-theme="dark"] .solea-order-status-pending{background:#503b21;color:#ffdda0}
+.solea-approved-dashboard[data-admin-theme="dark"] .solea-order-status-cancelled{background:#572d38;color:#ffd3da}
+@media(max-width:1100px){.solea-approved-dashboard .solea-analytics-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.solea-admin-top-actions{flex-wrap:wrap;justify-content:end}.solea-admin-date{display:none}.solea-recent-table{min-width:570px}}
