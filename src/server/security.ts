@@ -65,7 +65,7 @@ export function setSession(res: NextResponse, s: Session) {
 export function csrf(req: NextRequest, s: Session | null) {
   requireCondition(s, 401, "SESSION_REQUIRED");
   requireCondition(
-    req.headers.get("origin") === new URL(config().APP_URL).origin,
+    (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL ? req.headers.get("origin") === "https://" + process.env.VERCEL_URL : req.headers.get("origin") === new URL(config().APP_URL).origin),
     403,
     "CSRF_REJECTED",
   );
