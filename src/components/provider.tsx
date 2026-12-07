@@ -81,7 +81,7 @@ export function Shell({
       <a className="skip" href="#main">
         {t("Skip to content", "انتقل إلى المحتوى")}
       </a>
-      <div className="announcement">
+      <div className={path?.startsWith("/admin") || path?.startsWith("/ops-portal") ? "announcement admin-store-announcement" : "announcement"}>
         {t(
           "Gentle care, inspired by nature.",
           "عناية لطيفة، بإلهام من الطبيعة.",

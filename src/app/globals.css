@@ -2328,3 +2328,250 @@ html[dir="rtl"] .summary-card h2 {
   outline: 2px solid #d3ab58;
   outline-offset: 1px;
 }
+
+/* SOLÉA admin redesign: deliberately scoped to the operations routes. */
+.admin-store-announcement {
+  background: #071727;
+  color: #f4ddb0;
+  border-bottom: 1px solid #b98c43;
+}
+.admin-store-nav {
+  background: #091b2e;
+  border-bottom: 1px solid #b68a45;
+}
+.admin-store-nav .nav-links a,
+.admin-store-nav .nav-actions a,
+.admin-store-nav .language,
+.admin-store-nav .brand { color: #f0f3f8; }
+.admin-store-nav .nav-links a:hover,
+.admin-store-nav .nav-actions a:hover,
+.admin-store-nav .language:hover { color: #f3cd77; }
+.solea-approved-dashboard {
+  --solea-gold: #e8ba61;
+  --admin-bg: #f5f7fb;
+  --admin-panel: #ffffff;
+  --admin-ink: #172b43;
+  --admin-muted: #63758c;
+  --admin-line: #e0e7ef;
+  --admin-soft: #f1f4f9;
+  --admin-link: #20599b;
+  position: relative;
+  overflow: hidden;
+  border-radius: 21px;
+  box-shadow: 0 20px 70px #07152219;
+  font-family: Inter,"Segoe UI",Arial,sans-serif;
+}
+.solea-approved-dashboard[data-admin-theme="dark"] {
+  --admin-bg: #071626;
+  --admin-panel: #10233a;
+  --admin-ink: #f1f5fa;
+  --admin-muted: #b5c5d9;
+  --admin-line: #314962;
+  --admin-soft: #1a3048;
+  --admin-link: #f3cb72;
+  background: #071626;
+  color-scheme: dark;
+}
+.solea-approved-dashboard .admin-sidebar {
+  background: linear-gradient(160deg,#0b233a,#061424 75%);
+  color: #eaf1fa;
+  border-radius: 20px 0 0 20px;
+}
+.solea-approved-dashboard .admin-sidebar nav a[aria-current] {
+  background: linear-gradient(125deg,#f6cf79,#d7a34d);
+  color: #102339;
+  box-shadow: 0 6px 19px #d6a1462b;
+}
+.solea-approved-dashboard .admin-main {
+  background: var(--admin-bg);
+  color: var(--admin-ink);
+  border-color: var(--admin-line);
+  border-radius: 0 20px 20px 0;
+}
+.solea-approved-dashboard .admin-main .section-heading h1,
+.solea-approved-dashboard .admin-main .solea-panel-title h2 { color: var(--admin-ink); }
+.solea-approved-dashboard .admin-main .panel,
+.solea-approved-dashboard .admin-main .table-scroll {
+  background: var(--admin-panel);
+  border: 1px solid var(--admin-line);
+  color: var(--admin-ink);
+  border-radius: 15px;
+}
+.solea-approved-dashboard .admin-main .table-scroll {
+  overflow-x: auto;
+  box-shadow: 0 10px 30px #030e1c18;
+}
+.solea-approved-dashboard .admin-main table { margin: 0; border-collapse: collapse; }
+.solea-approved-dashboard .admin-main table th {
+  background: var(--admin-soft);
+  color: var(--solea-gold);
+  font-weight: 700;
+  border-bottom: 1px solid var(--admin-line);
+  white-space: nowrap;
+}
+.solea-approved-dashboard .admin-main table td {
+  background: transparent;
+  color: var(--admin-ink);
+  border-bottom: 1px solid var(--admin-line);
+  vertical-align: middle;
+}
+.solea-approved-dashboard .admin-main table tr:hover td { background: #9ebed00d; }
+.solea-approved-dashboard .admin-main .text-link { color: var(--admin-link); }
+.solea-approved-dashboard .admin-main input,
+.solea-approved-dashboard .admin-main select,
+.solea-approved-dashboard .admin-main textarea {
+  background: var(--admin-soft);
+  border-color: var(--admin-line);
+  color: var(--admin-ink);
+  border-radius: 10px;
+}
+.solea-approved-dashboard .admin-main input:focus-visible,
+.solea-approved-dashboard .admin-main select:focus-visible {
+  outline: 2px solid #e9bb62;
+  outline-offset: 2px;
+}
+.solea-approved-dashboard .admin-main .button,
+.solea-approved-dashboard .admin-main .solea-theme-switch { border-radius: 10px; }
+.solea-approved-dashboard .admin-main .button:not(.secondary) { background: #dcb057; color: #0a1c2c; }
+.solea-approved-dashboard .admin-main .button:not(.secondary):hover { background: #f2cb75; }
+.solea-order-filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 12px; }
+.solea-order-filter-row label { min-width: 0; }
+.solea-approved-dashboard .admin-main .solea-admin-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 190px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 750;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-transform: capitalize;
+}
+.solea-admin-status-dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 7px; background: currentColor; }
+.solea-approved-dashboard .admin-main .solea-admin-status--pending { background: #f9d778; color: #543600; border-color: #e9bb4f; }
+.solea-approved-dashboard .admin-main .solea-admin-status--success { background: #145c3b; color: #e1ffea; border-color: #257c4f; }
+.solea-approved-dashboard .admin-main .solea-admin-status--progress { background: #165b8d; color: #e4f5ff; border-color: #397fb3; }
+.solea-approved-dashboard .admin-main .solea-admin-status--danger { background: #7c3444; color: #ffeff3; border-color: #a65365; }
+.solea-approved-dashboard .admin-main .solea-admin-status--neutral { background: #3c5069; color: #fff; border-color: #60728b; }
+.solea-approved-dashboard[data-admin-theme="light"] .admin-main .solea-admin-status--neutral { background: #e4edf5; color: #20354e; }
+
+/* Slow, one-time animated login intro. Inputs are the original live form. */
+.solea-login-stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  max-width: 1160px;
+  min-height: 670px;
+  margin-block: 38px 60px;
+  padding: 58px clamp(20px,5vw,65px);
+  border: 1px solid #b88c47;
+  border-radius: 27px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 25% 70%,#203956 0%,transparent 48%),linear-gradient(128deg,#061526,#0a1e33 65%,#061424);
+  box-shadow: 0 24px 65px #0616252b;
+  color: #eff4ff;
+}
+.solea-login-stage::after {
+  content: "";
+  position: absolute;
+  inset: auto -10% -12px -10%;
+  height: 60px;
+  pointer-events: none;
+  border-top: 2px solid #dfb35c;
+  border-radius: 50% 50% 0 0;
+  transform: rotate(-2deg);
+  opacity: .85;
+}
+.solea-login-ambience {
+  position: absolute;
+  width: 480px;
+  aspect-ratio: 1;
+  left: -125px;
+  bottom: -190px;
+  border-radius: 50%;
+  background: radial-gradient(circle,#d0a25d18,transparent 70%);
+  pointer-events: none;
+}
+.solea-login-stage .solea-login-card {
+  z-index: 2;
+  width: min(100%, 510px);
+  padding: clamp(25px,3.7vw,49px);
+  margin: 0;
+  background: linear-gradient(150deg,#0d2740,#071829);
+  color: #eef3fb;
+  border: 1.5px solid #e7b95c;
+  border-radius: 25px;
+  box-shadow: 0 0 29px #efbd5940,0 22px 48px #0007;
+  transform-origin: 10% 75%;
+  animation: solea-card-reveal 2s cubic-bezier(.16,.82,.21,1) 5.1s both;
+}
+.solea-login-stage .solea-login-card .brand { margin-bottom: 18px; color: #fff; }
+.solea-login-stage .solea-login-card .eyebrow { color: #efc671; letter-spacing: .16em; }
+.solea-login-stage .solea-login-card h1 { color: #fff; font-family: Inter,"Segoe UI",Arial,sans-serif; font-size: clamp(27px,3vw,39px); font-weight: 800; margin: 18px 0 24px; }
+.solea-login-stage .solea-login-card label { color: #ecf1fb; font-weight: 600; }
+.solea-login-stage .solea-login-card input {
+  background: #1b334d;
+  border: 1px solid #56708b;
+  color: #fff;
+  border-radius: 10px;
+}
+.solea-login-stage .solea-login-card input:focus { border-color: #f3ce7b; outline: 2px solid #efc46c; outline-offset: 2px; }
+.solea-login-stage .solea-login-card .button.full {
+  background: linear-gradient(180deg,#f9d57e,#d7a247);
+  color: #0d2031;
+  border: 1px solid #f6dc9f;
+  border-radius: 13px;
+  font-weight: 800;
+  box-shadow: 0 8px 25px #bf8a4040;
+}
+.solea-login-stage .solea-login-card .button.full:hover { background: #fbdc96; }
+.solea-login-stage .solea-login-card .text-link { color: #f2d590; }
+.solea-login-scene { position: absolute; z-index: 3; left: 5.5%; bottom: 45px; width: 36%; height: 490px; pointer-events: none; }
+.solea-login-actor { position: absolute; left: 7%; bottom: 0; width: min(100%,270px); transform-origin: bottom center; animation: solea-actor-walk 4s ease-out both, solea-actor-lean 1.8s ease-in-out 7.0s both; }
+.solea-login-character { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 20px #0007); }
+.solea-actor-leg-a, .solea-actor-leg-b { transform-box: fill-box; transform-origin: 50% 5%; animation: solea-leg-a .68s ease-in-out 6 alternate; }
+.solea-actor-leg-b { animation-name: solea-leg-b; }
+.solea-actor-arm-a,.solea-actor-arm-b { transform-box: fill-box; transform-origin: 50% 5%; animation: solea-leg-b .68s ease-in-out 6 alternate; }
+.solea-actor-arm-b { animation-name: solea-leg-a; }
+.solea-login-bottle { position: absolute; z-index: 4; width: 94px; height: auto; left: 47%; top: 32%; transform-origin: 50% 80%; filter: drop-shadow(0 8px 12px #0005); animation: solea-bottle-toss 2.5s ease-in-out 3.5s both; }
+.solea-login-sparkles { position: absolute; z-index: 1; top: 30%; left: 85%; opacity: 0; animation: solea-sparkles .85s ease-out 5.1s both; }
+.solea-login-sparkles i { display: block; position: absolute; width: 7px; height: 7px; background: #ffd27a; border-radius: 50%; box-shadow: 0 0 16px 5px #e6b14a; }
+.solea-login-sparkles i:nth-child(1) { transform: translate(0,-35px); }
+.solea-login-sparkles i:nth-child(2) { transform: translate(45px,12px); }
+.solea-login-sparkles i:nth-child(3) { transform: translate(-30px,25px); }
+.solea-login-sparkles i:nth-child(4) { transform: translate(30px,-27px); }
+@keyframes solea-actor-walk { 0% {transform:translateX(-165%) translateY(0);} 85% {transform:translateX(0) translateY(-4px);} 100% {transform:translateX(0) translateY(0);} }
+@keyframes solea-leg-a { from {transform:rotate(-15deg);} to {transform:rotate(15deg);} }
+@keyframes solea-leg-b { from {transform:rotate(15deg);} to {transform:rotate(-15deg);} }
+@keyframes solea-bottle-toss { 0%,12% {transform:translate(-28px,15px) rotate(-15deg) scale(.85);opacity:1;} 58% {transform:translate(165px,-100px) rotate(25deg) scale(1);opacity:1;} 88% {transform:translate(230px,10px) rotate(100deg) scale(.5);opacity:.8;} 100% {transform:translate(250px,25px) rotate(150deg) scale(0);opacity:0;} }
+@keyframes solea-sparkles { 0% {opacity:0;transform:scale(.2);} 40% {opacity:1;transform:scale(1.8);} 100% {opacity:0;transform:scale(2.2);} }
+@keyframes solea-card-reveal { 0% {opacity:0;transform:translateX(45px) scale(.76);filter:blur(12px);} 70% {opacity:1;filter:blur(0);} 100% {opacity:1;transform:translateX(0) scale(1);filter:none;} }
+@keyframes solea-actor-lean { from {transform:rotate(0deg);} to {transform:rotate(6deg) translateX(10px);} }
+@media(max-width:900px) {
+  .solea-login-stage { min-height:620px; padding:30px 24px; }
+  .solea-login-scene { left:1%; width:34%; height:400px; bottom:20px; }
+  .solea-login-stage .solea-login-card { width:70%; }
+  .solea-login-bottle { width:72px; }
+}
+@media(max-width:650px) {
+  .solea-login-stage { justify-content:center; min-height: 740px; align-items:flex-end; padding: 210px 16px 26px; margin-top:18px; }
+  .solea-login-scene { left:4%; width:170px; height:210px; top:15px; bottom:auto; }
+  .solea-login-actor { width:130px; }
+  .solea-login-bottle { width:46px; left:105px; top:25px; }
+  .solea-login-stage .solea-login-card { width:100%; padding:24px 19px; }
+  .solea-order-filter-row { grid-template-columns:1fr; }
+  .solea-approved-dashboard .admin-sidebar { border-radius:16px 16px 0 0; }
+  .solea-approved-dashboard .admin-main { border-radius:0 0 16px 16px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .solea-login-actor, .solea-login-card, .solea-login-bottle, .solea-login-sparkles,
+  .solea-actor-leg-a,.solea-actor-leg-b,.solea-actor-arm-a,.solea-actor-arm-b {animation:none!important;}
+  .solea-login-bottle {display:none;}
+  .solea-login-card {opacity:1!important;transform:none!important;filter:none!important;}
+}

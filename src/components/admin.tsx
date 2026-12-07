@@ -6,7 +6,7 @@ import { api, parseMoney, currency } from "@/lib/api";
 import { Product } from "@/lib/types";
 import { useStore, ErrorMessage } from "./provider";
 import { Brand } from "./brand";
-import { Status } from "./checkout";
+import { SoleaLoginScene } from "./solea-login-scene";
 import { ReportingControls } from "./reporting";
 import {
   NewPasswordFields,
@@ -26,8 +26,10 @@ export function Login() {
     [forgot, setForgot] = useState(false),
     [done, setDone] = useState(false);
   return (
-    <section className="admin-login section wrap">
-      <div className="panel">
+    <section className="admin-login solea-login-stage section wrap">
+      <div className="solea-login-ambience" aria-hidden="true" />
+      <SoleaLoginScene />
+      <div className="panel solea-login-card">
         <Brand />
         <p className="eyebrow">{t("Store administration", "إدارة المتجر")}</p>
         <h1>
@@ -191,9 +193,9 @@ export function Admin({
   const router = useRouter();
   const section = path[0] || "dashboard",
     id = path[1];
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(true);
   useEffect(() => {
-    try { setDarkMode(window.localStorage.getItem("solea-admin-theme") === "dark"); } catch {}
+    try { setDarkMode(window.localStorage.getItem("solea-admin-theme") !== "light"); } catch {}
   }, []);
   function toggleDarkMode() {
     setDarkMode(previous => {
@@ -205,7 +207,9 @@ export function Admin({
   const [data, setData] = useState<unknown>(null),
     [error, setError] = useState(""),
     [search, setSearch] = useState(""),
-    [paymentReview, setPaymentReview] = useState("all");
+    [paymentReview, setPaymentReview] = useState("all"),
+    [orderStatusFilter, setOrderStatusFilter] = useState("all"),
+    [paymentStatusFilter, setPaymentStatusFilter] = useState("all");
   const load = useCallback(() => {
     setError("");
     if (section === "products" && id === "new") {
@@ -386,8 +390,33 @@ export function Admin({
           </label>
         )}
         {section === "orders" && !id && (
+          <div className="solea-order-filter-row">
+            <label>
+              {t("Status", "حالة الطلب")}
+              <select value={orderStatusFilter} onChange={(e) => setOrderStatusFilter(e.target.value)}>
+                <option value="all">{t("All statuses", "كل الحالات")}</option>
+                {Array.from(new Set(rows.map((row) => str(row.status)).filter(Boolean))).sort().map((value) => (
+                  <option key={value} value={value}>{value.replaceAll("_", " ")}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t("Payment status", "حالة الدفع")}
+              <select value={paymentStatusFilter} onChange={(e) => setPaymentStatusFilter(e.target.value)}>
+                <option value="all">{t("All payment statuses", "كل حالات الدفع")}</option>
+                {Array.from(new Set(rows.map((row) => str(row.payment_status)).filter(Boolean))).sort().map((value) => (
+                  <option key={value} value={value}>{value.replaceAll("_", " ")}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
+        {section === "orders" && !id && (
           <DataTable
-            rows={rows}
+            rows={rows.filter((row) =>
+              (orderStatusFilter === "all" || str(row.status) === orderStatusFilter) &&
+              (paymentStatusFilter === "all" || str(row.payment_status) === paymentStatusFilter)
+            )}
             columns={[
               "reference",
               "name",
@@ -595,6 +624,24 @@ const labels: Record<string, string> = {
   body_en: "النص بالإنجليزية",
   body_ar: "النص بالعربية",
 };
+/** Uses the actual API status value; never invents or changes an order's state. */
+function AdminStatus({ value }: { value: string }) {
+  const normalized = value.toLowerCase();
+  const tone = /cancel|fail|reject|refund|expired/.test(normalized)
+    ? "danger"
+    : /paid|deliver|complet|confirm|success|active/.test(normalized)
+      ? "success"
+      : /process|ship|transit|review|progress/.test(normalized)
+        ? "progress"
+        : /pending|await|unpaid|cod/.test(normalized)
+          ? "pending"
+          : "neutral";
+  return <span className={`solea-admin-status solea-admin-status--${tone}`} title={value || "Not set"}>
+    <span className="solea-admin-status-dot" aria-hidden="true" />
+    {value ? value.replaceAll("_", " ") : "—"}
+  </span>;
+}
+
 function DataTable({
   rows,
   columns,
@@ -622,7 +669,7 @@ function DataTable({
               {columns.map((c) => (
                 <td key={c}>
                   {["status", "payment_status"].includes(c) ? (
-                    <Status value={str(r[c])} />
+                    <AdminStatus value={str(r[c])} />
                   ) : [
                       "price",
                       "unit_price",
