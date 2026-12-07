@@ -1,6 +1,6 @@
 "use client";
 
-/** Visual-only introduction; the real login form remains in admin.tsx. */
+/** Decorative intro only. Login and recovery actions stay in admin.tsx. */
 export function SoleaLoginScene() {
   return (
     <div className="solea-login-scene" aria-hidden="true">
@@ -8,6 +8,14 @@ export function SoleaLoginScene() {
         <img
           className="solea-bag-character"
           src="/media/solea-bag-character.gif"
+          alt=""
+          width={443}
+          height={443}
+          draggable={false}
+        />
+        <img
+          className="solea-bag-final"
+          src="/media/solea-bag-lean.png"
           alt=""
           width={443}
           height={443}

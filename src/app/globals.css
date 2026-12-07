@@ -2608,3 +2608,91 @@ html[dir="rtl"] .summary-card h2 {
   .solea-bag-walk { background:url('/media/solea-bag-lean.png') center bottom/contain no-repeat; aspect-ratio:1; }
   .solea-login-card { opacity:1!important;transform:none!important;filter:none!important; }
 }
+
+/* Login visual fix v2 — full-bleed canvas under the existing storefront header.
+   Scoped only to the admin login, not customer pages or dashboard. */
+.admin-login.solea-login-stage.section.wrap {
+  width: 100%;
+  max-width: none;
+  min-height: calc(100svh - 90px);
+  margin: 0;
+  padding: clamp(30px, 5vh, 65px) clamp(25px, 8vw, 130px);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  justify-content: flex-end;
+  background:
+    radial-gradient(ellipse at 29% 76%, #1f3856 0%, transparent 46%),
+    linear-gradient(115deg,#061525 0%,#091e33 54%,#051322 100%);
+}
+.admin-login.solea-login-stage .solea-login-card {
+  width: min(44vw, 535px);
+  max-width: 100%;
+  flex: 0 0 auto;
+  z-index: 4;
+  animation: solea-card-reveal 1.65s cubic-bezier(.16,.82,.21,1) 4.4s both;
+}
+.admin-login.solea-login-stage .solea-login-scene {
+  left: auto;
+  right: clamp(44%, 45.5vw, 49%);
+  bottom: clamp(9px, 3vh, 35px);
+  width: min(34vw, 470px);
+  height: min(66vh, 530px);
+  z-index: 5;
+}
+.admin-login.solea-login-stage .solea-bag-walk {
+  left: auto;
+  right: -18%;
+  width: 100%;
+  animation: solea-bag-entrance 4.6s cubic-bezier(.25,.45,.2,1) both;
+}
+.admin-login.solea-login-stage .solea-bag-final {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  opacity: 0;
+  animation: solea-final-pose .15s linear 7.55s forwards;
+  filter: drop-shadow(0 15px 24px #0005);
+}
+.admin-login.solea-login-stage .solea-bag-character {
+  animation: solea-hide-walk .15s linear 7.55s forwards;
+}
+@keyframes solea-hide-walk { to { opacity: 0; visibility: hidden; } }
+@keyframes solea-final-pose { to { opacity: 1; } }
+@media (max-width: 900px) {
+  .admin-login.solea-login-stage.section.wrap {
+    min-height: calc(100svh - 75px);
+    padding: 32px 22px;
+  }
+  .admin-login.solea-login-stage .solea-login-card { width: min(61%, 500px); }
+  .admin-login.solea-login-stage .solea-login-scene {
+    right: 57%; width: 40%; height: auto; bottom: 10px;
+  }
+}
+@media (max-width: 650px) {
+  .admin-login.solea-login-stage.section.wrap {
+    min-height: calc(100svh - 70px);
+    padding: 230px 15px 35px;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .admin-login.solea-login-stage .solea-login-card {
+    width: min(100%, 460px);
+  }
+  .admin-login.solea-login-stage .solea-login-scene {
+    left: 50%; right: auto; top: 4px; bottom: auto;
+    width: min(225px, 62vw); height: 225px;
+    transform: translateX(-50%);
+  }
+  .admin-login.solea-login-stage .solea-bag-walk { right: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-login.solea-login-stage .solea-bag-character { display: none; }
+  .admin-login.solea-login-stage .solea-bag-final {
+    position: relative; opacity: 1; animation: none;
+  }
+  .admin-login.solea-login-stage .solea-bag-walk,
+  .admin-login.solea-login-stage .solea-login-card { animation: none; }
+}
