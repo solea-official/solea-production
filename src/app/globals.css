@@ -2696,3 +2696,42 @@ html[dir="rtl"] .summary-card h2 {
   .admin-login.solea-login-stage .solea-bag-walk,
   .admin-login.solea-login-stage .solea-login-card { animation: none; }
 }
+
+/* SOLÉA login refinement: quicker normal walking cadence and responsive first paint.
+   Admin login only. Does not affect storefront, auth or database. */
+.admin-login.solea-login-stage.section.wrap {
+  min-height: calc(100svh - 170px);
+  padding-block: clamp(22px, 3vh, 38px);
+}
+.admin-login.solea-login-stage .solea-login-card {
+  animation: solea-fast-card .55s ease-out .85s both;
+  filter: none;
+}
+@keyframes solea-fast-card {
+  0% { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: none; }
+}
+.admin-login.solea-login-stage .solea-bag-walk {
+  animation: solea-normal-walk 3.15s ease-out both;
+}
+@keyframes solea-normal-walk {
+  from { transform: translateX(-64%); }
+  to { transform: translateX(0); }
+}
+.admin-login.solea-login-stage .solea-bag-character {
+  animation: solea-hide-walk .08s linear 3.72s forwards;
+}
+.admin-login.solea-login-stage .solea-bag-final {
+  animation: solea-final-pose .08s linear 3.72s forwards;
+}
+.admin-login.solea-login-stage .solea-login-sparkles {
+  animation: solea-sparkles .75s ease-out 1.25s both;
+}
+@media (max-width: 650px) {
+  .admin-login.solea-login-stage.section.wrap { min-height: calc(100svh - 130px); padding-top: 230px; }
+  .admin-login.solea-login-stage .solea-login-card { animation: solea-fast-card .4s ease-out .6s both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-login.solea-login-stage .solea-login-card { animation: none; opacity: 1; }
+  .admin-login.solea-login-stage .solea-bag-walk { animation: none; }
+}
