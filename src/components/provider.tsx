@@ -87,7 +87,7 @@ export function Shell({
           "عناية لطيفة، بإلهام من الطبيعة.",
         )}
       </div>
-      <header className="nav">
+      <header className={path?.startsWith("/admin") || path?.startsWith("/ops-portal") ? "nav admin-store-nav" : "nav"}>
         <div className="wrap nav-inner">
           <Brand />
           <nav
