@@ -2532,46 +2532,79 @@ html[dir="rtl"] .summary-card h2 {
 }
 .solea-login-stage .solea-login-card .button.full:hover { background: #fbdc96; }
 .solea-login-stage .solea-login-card .text-link { color: #f2d590; }
-.solea-login-scene { position: absolute; z-index: 3; left: 5.5%; bottom: 45px; width: 36%; height: 490px; pointer-events: none; }
-.solea-login-actor { position: absolute; left: 7%; bottom: 0; width: min(100%,270px); transform-origin: bottom center; animation: solea-actor-walk 4s ease-out both, solea-actor-lean 1.8s ease-in-out 7.0s both; }
-.solea-login-character { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 20px #0007); }
-.solea-actor-leg-a, .solea-actor-leg-b { transform-box: fill-box; transform-origin: 50% 5%; animation: solea-leg-a .68s ease-in-out 6 alternate; }
-.solea-actor-leg-b { animation-name: solea-leg-b; }
-.solea-actor-arm-a,.solea-actor-arm-b { transform-box: fill-box; transform-origin: 50% 5%; animation: solea-leg-b .68s ease-in-out 6 alternate; }
-.solea-actor-arm-b { animation-name: solea-leg-a; }
-.solea-login-bottle { position: absolute; z-index: 4; width: 94px; height: auto; left: 47%; top: 32%; transform-origin: 50% 80%; filter: drop-shadow(0 8px 12px #0005); animation: solea-bottle-toss 2.5s ease-in-out 3.5s both; }
-.solea-login-sparkles { position: absolute; z-index: 1; top: 30%; left: 85%; opacity: 0; animation: solea-sparkles .85s ease-out 5.1s both; }
-.solea-login-sparkles i { display: block; position: absolute; width: 7px; height: 7px; background: #ffd27a; border-radius: 50%; box-shadow: 0 0 16px 5px #e6b14a; }
+/* 3D bag character: slow walk, bag down, then still leaning next to the real form. */
+.solea-login-scene {
+  position: absolute;
+  z-index: 3;
+  inset: auto auto 20px 3%;
+  width: 42%;
+  height: min(510px, 75%);
+  pointer-events: none;
+}
+.solea-bag-walk {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(100%, 445px);
+  animation: solea-bag-entrance 3.75s ease-out both;
+}
+.solea-bag-character {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 15px 24px #0005);
+}
+.solea-login-stage .solea-login-card {
+  animation: solea-card-reveal 1.6s cubic-bezier(.16,.82,.21,1) 4.85s both;
+}
+.solea-login-sparkles {
+  position: absolute;
+  z-index: 1;
+  left: 86%; top: 26%;
+  opacity: 0;
+  animation: solea-sparkles 1.1s ease-out 4.95s both;
+}
+.solea-login-sparkles i {
+  position: absolute;
+  width: 7px; height: 7px;
+  background: #ffd27a;
+  border-radius: 50%;
+  box-shadow: 0 0 16px 5px #e6b14a;
+}
 .solea-login-sparkles i:nth-child(1) { transform: translate(0,-35px); }
 .solea-login-sparkles i:nth-child(2) { transform: translate(45px,12px); }
 .solea-login-sparkles i:nth-child(3) { transform: translate(-30px,25px); }
 .solea-login-sparkles i:nth-child(4) { transform: translate(30px,-27px); }
-@keyframes solea-actor-walk { 0% {transform:translateX(-165%) translateY(0);} 85% {transform:translateX(0) translateY(-4px);} 100% {transform:translateX(0) translateY(0);} }
-@keyframes solea-leg-a { from {transform:rotate(-15deg);} to {transform:rotate(15deg);} }
-@keyframes solea-leg-b { from {transform:rotate(15deg);} to {transform:rotate(-15deg);} }
-@keyframes solea-bottle-toss { 0%,12% {transform:translate(-28px,15px) rotate(-15deg) scale(.85);opacity:1;} 58% {transform:translate(165px,-100px) rotate(25deg) scale(1);opacity:1;} 88% {transform:translate(230px,10px) rotate(100deg) scale(.5);opacity:.8;} 100% {transform:translate(250px,25px) rotate(150deg) scale(0);opacity:0;} }
-@keyframes solea-sparkles { 0% {opacity:0;transform:scale(.2);} 40% {opacity:1;transform:scale(1.8);} 100% {opacity:0;transform:scale(2.2);} }
-@keyframes solea-card-reveal { 0% {opacity:0;transform:translateX(45px) scale(.76);filter:blur(12px);} 70% {opacity:1;filter:blur(0);} 100% {opacity:1;transform:translateX(0) scale(1);filter:none;} }
-@keyframes solea-actor-lean { from {transform:rotate(0deg);} to {transform:rotate(6deg) translateX(10px);} }
-@media(max-width:900px) {
-  .solea-login-stage { min-height:620px; padding:30px 24px; }
-  .solea-login-scene { left:1%; width:34%; height:400px; bottom:20px; }
-  .solea-login-stage .solea-login-card { width:70%; }
-  .solea-login-bottle { width:72px; }
+@keyframes solea-bag-entrance {
+  0% { transform: translateX(-105%); }
+  90%,100% { transform: translateX(0); }
 }
-@media(max-width:650px) {
-  .solea-login-stage { justify-content:center; min-height: 740px; align-items:flex-end; padding: 210px 16px 26px; margin-top:18px; }
-  .solea-login-scene { left:4%; width:170px; height:210px; top:15px; bottom:auto; }
-  .solea-login-actor { width:130px; }
-  .solea-login-bottle { width:46px; left:105px; top:25px; }
+@keyframes solea-card-reveal {
+  0% { opacity: 0; transform: translateX(35px) scale(.88); filter: blur(9px); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes solea-sparkles {
+  0% { opacity:0; transform:scale(.3); }
+  45% { opacity:1; transform:scale(1.2); }
+  100% { opacity:0; transform:scale(1.7); }
+}
+@media (max-width:900px) {
+  .solea-login-stage { min-height:620px; padding:30px 24px; }
+  .solea-login-scene { left:0; width:39%; height:auto; bottom:28px; }
+  .solea-login-stage .solea-login-card { width:70%; }
+}
+@media (max-width:650px) {
+  .solea-login-stage { justify-content:center; min-height:740px; align-items:flex-end; padding:210px 16px 26px; margin-top:18px; }
+  .solea-login-scene { left:3%; width:180px; height:auto; top:15px; bottom:auto; }
   .solea-login-stage .solea-login-card { width:100%; padding:24px 19px; }
   .solea-order-filter-row { grid-template-columns:1fr; }
   .solea-approved-dashboard .admin-sidebar { border-radius:16px 16px 0 0; }
   .solea-approved-dashboard .admin-main { border-radius:0 0 16px 16px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .solea-login-actor, .solea-login-card, .solea-login-bottle, .solea-login-sparkles,
-  .solea-actor-leg-a,.solea-actor-leg-b,.solea-actor-arm-a,.solea-actor-arm-b {animation:none!important;}
-  .solea-login-bottle {display:none;}
-  .solea-login-card {opacity:1!important;transform:none!important;filter:none!important;}
+  .solea-bag-walk,.solea-login-stage .solea-login-card,.solea-login-sparkles { animation:none!important; }
+  .solea-bag-character { visibility:hidden; }
+  .solea-bag-walk { background:url('/media/solea-bag-lean.png') center bottom/contain no-repeat; aspect-ratio:1; }
+  .solea-login-card { opacity:1!important;transform:none!important;filter:none!important; }
 }
