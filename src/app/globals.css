@@ -2742,8 +2742,8 @@ html[dir="rtl"] .summary-card h2 {
   overflow: hidden;
 }
 .admin-login.solea-login-stage .solea-login-card {
-  animation: none !important;
-  opacity: 1 !important;
+  animation: solea-v4-card .7s ease-out 2.1s both !important;
+  opacity: 1;
   transform: none !important;
   filter: none !important;
   position: relative;
@@ -2751,7 +2751,7 @@ html[dir="rtl"] .summary-card h2 {
 }
 .admin-login.solea-login-stage .solea-walk-v3 {
   left: auto;
-  right: 39%;
+  right: 35%;
   bottom: clamp(5px, 2vh, 28px);
   width: min(40vw, 520px);
   height: auto;
@@ -2765,22 +2765,22 @@ html[dir="rtl"] .summary-card h2 {
   width: 100%;
   height: auto;
   aspect-ratio: 1;
-  animation: solea-walk-travel-v3 3.45s ease-out 1 both !important;
+  animation: solea-walk-travel-v3 3.2s cubic-bezier(.3,.12,.25,1) 1 both !important;
   will-change: transform;
 }
 .admin-login.solea-login-stage .solea-walk-sprite {
   width: 100%;
   aspect-ratio: 1;
-  background-image: url('/media/solea-walk-transparent.png');
+  background-image: url('/media/solea-walk-v4.png');
   background-repeat: no-repeat;
-  background-size: 800% 100%;
+  background-size: 1600% 100%;
   background-position: 0% center;
-  animation: solea-walk-frames-v3 3.45s steps(7, end) 1 forwards;
+  animation: solea-walk-frames-v3 3.2s steps(15, end) 1 forwards;
   filter: drop-shadow(0 13px 17px rgb(0 0 0 / 23%));
 }
 @keyframes solea-walk-travel-v3 {
-  0% { transform: translateX(-35%); }
-  75%, 100% { transform: translateX(0); }
+  0% { transform: translateX(-95%); }
+  64%, 100% { transform: translateX(0); }
 }
 @keyframes solea-walk-frames-v3 {
   to { background-position: 100% center; }
@@ -2806,3 +2806,12 @@ html[dir="rtl"] .summary-card h2 {
   .admin-login.solea-login-stage .solea-walk-sprite { background-position: 100% center; }
 }
 
+
+@keyframes solea-v4-card {
+  from { opacity:0; transform: translateX(24px) scale(.96); }
+  to { opacity:1; transform:none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-login.solea-login-stage .solea-login-card { animation:none !important; opacity:1 !important; }
+}
