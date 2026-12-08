@@ -2668,7 +2668,7 @@ html[dir="rtl"] .summary-card h2 {
   }
   .admin-login.solea-login-stage .solea-login-card { width: min(61%, 500px); }
   .admin-login.solea-login-stage .solea-login-scene {
-    right: 57%; width: 40%; height: auto; bottom: 10px;
+    right: 43%; width: 46%; height: auto; bottom: 10px;
   }
 }
 @media (max-width: 650px) {
@@ -2751,9 +2751,9 @@ html[dir="rtl"] .summary-card h2 {
 }
 .admin-login.solea-login-stage .solea-walk-v3 {
   left: auto;
-  right: clamp(44%, 45vw, 49%);
+  right: 39%;
   bottom: clamp(5px, 2vh, 28px);
-  width: min(34vw, 460px);
+  width: min(40vw, 520px);
   height: auto;
   aspect-ratio: 1;
   z-index: 5;
@@ -2787,7 +2787,7 @@ html[dir="rtl"] .summary-card h2 {
 }
 @media (max-width: 900px) {
   .admin-login.solea-login-stage .solea-walk-v3 {
-    right: 57%; width: 40%;
+    right: 43%; width: 46%;
   }
 }
 @media (max-width: 650px) {
