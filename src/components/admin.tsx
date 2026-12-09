@@ -6,7 +6,7 @@ import { api, parseMoney, currency } from "@/lib/api";
 import { Product } from "@/lib/types";
 import { useStore, ErrorMessage } from "./provider";
 import { Brand } from "./brand";
-import { Status } from "./checkout";
+import { SoleaLoginScene } from "./solea-login-scene";
 import { ReportingControls } from "./reporting";
 import {
   NewPasswordFields,
@@ -26,8 +26,10 @@ export function Login() {
     [forgot, setForgot] = useState(false),
     [done, setDone] = useState(false);
   return (
-    <section className="admin-login section wrap">
-      <div className="panel">
+    <section className="admin-login solea-login-stage section wrap">
+      <div className="solea-login-ambience" aria-hidden="true" />
+      <SoleaLoginScene />
+      <div className="panel solea-login-card">
         <Brand />
         <p className="eyebrow">{t("Store administration", "إدارة المتجر")}</p>
         <h1>
@@ -191,10 +193,23 @@ export function Admin({
   const router = useRouter();
   const section = path[0] || "dashboard",
     id = path[1];
+  const [darkMode, setDarkMode] = useState(true);
+  useEffect(() => {
+    try { setDarkMode(window.localStorage.getItem("solea-admin-theme") !== "light"); } catch {}
+  }, []);
+  function toggleDarkMode() {
+    setDarkMode(previous => {
+      const next = !previous;
+      try { window.localStorage.setItem("solea-admin-theme", next ? "dark" : "light"); } catch {}
+      return next;
+    });
+  }
   const [data, setData] = useState<unknown>(null),
     [error, setError] = useState(""),
     [search, setSearch] = useState(""),
-    [paymentReview, setPaymentReview] = useState("all");
+    [paymentReview, setPaymentReview] = useState("all"),
+    [orderStatusFilter, setOrderStatusFilter] = useState("all"),
+    [paymentStatusFilter, setPaymentStatusFilter] = useState("all");
   const load = useCallback(() => {
     setError("");
     if (section === "products" && id === "new") {
@@ -228,20 +243,23 @@ export function Admin({
   }
   const rows = Array.isArray(data) ? (data as Row[]) : [];
   return (
-    <div className="wrap admin-layout">
+    <div className="wrap admin-layout solea-approved-dashboard" data-admin-theme={darkMode ? "dark" : "light"}>
       <aside className="admin-sidebar">
-        <p className="eyebrow">SOLÉA ADMIN</p>
-        <p className="small">{user.email}</p>
+        <div className="solea-admin-identity">
+          <span className="solea-admin-emblem">S<span>✦</span></span>
+          <span><strong>SOLÉA</strong><small>ADMIN PANEL</small></span>
+        </div>
         <nav>
           {sections
             .filter((x) => !x[3] || user.permissions.includes(x[3]))
-            .map(([key, en, ar]) => (
+            .map(([key, en]) => (
               <Link
                 href={"/ops-portal/" + key}
                 key={key}
                 aria-current={section === key ? "page" : undefined}
               >
-                {t(en, ar)}
+                <span className="solea-nav-icon" aria-hidden="true">{({dashboard:"◫",products:"◈",orders:"▤",customers:"♙",content:"▧",coupons:"◇",settings:"⚙",jobs:"⟳",users:"♧",audit:"▥",security:"♢"} as Record<string,string>)[key]}</span>
+                {en}
               </Link>
             ))}
         </nav>
@@ -253,17 +271,20 @@ export function Admin({
             router.refresh();
           }}
         >
-          {t("Sign out", "تسجيل الخروج")}
+          Sign out
         </button>
+        <div className="solea-admin-profile">
+          <span className="solea-admin-avatar" aria-hidden="true">{user.email.slice(0, 1).toUpperCase()}</span>
+          <span><b>Admin account</b><small title={user.email}>{user.email}</small></span>
+        </div>
       </aside>
       <div className="admin-main">
+        <div className="solea-admin-topline"><span>{section === "dashboard" ? "MANAGEMENT OVERVIEW" : "SOLÉA / " + (sections.find((x) => x[0] === section)?.[1] || "Administration")}</span><div className="solea-admin-top-actions"><button type="button" className="solea-theme-switch" onClick={toggleDarkMode} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={darkMode}><span aria-hidden="true">{darkMode ? "☀" : "☾"}</span>{darkMode ? "Light Mode" : "Dark Mode"}</button><span className="solea-admin-date">{new Date().toLocaleDateString("en-GB", {day:"2-digit",month:"short",year:"numeric"})}</span></div></div>
         <div className="section-heading">
-          <h1>
-            {t(
-              sections.find((x) => x[0] === section)?.[1] || "Administration",
-              sections.find((x) => x[0] === section)?.[2] || "الإدارة",
-            )}
-          </h1>
+          <div>
+            <h1>{section === "dashboard" ? "Welcome to SOLÉA 👋" : sections.find((x) => x[0] === section)?.[1] || "Administration"}</h1>
+            {section === "dashboard" && <p className="solea-admin-subtitle">Here’s a snapshot of your store’s performance.</p>}
+          </div>
           {section === "products" && !id && (
             <Link className="button" href="/ops-portal/products/new">
               {t("Add product", "إضافة منتج")}
@@ -369,8 +390,33 @@ export function Admin({
           </label>
         )}
         {section === "orders" && !id && (
+          <div className="solea-order-filter-row">
+            <label>
+              {t("Status", "حالة الطلب")}
+              <select value={orderStatusFilter} onChange={(e) => setOrderStatusFilter(e.target.value)}>
+                <option value="all">{t("All statuses", "كل الحالات")}</option>
+                {Array.from(new Set(rows.map((row) => str(row.status)).filter(Boolean))).sort().map((value) => (
+                  <option key={value} value={value}>{value.replaceAll("_", " ")}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t("Payment status", "حالة الدفع")}
+              <select value={paymentStatusFilter} onChange={(e) => setPaymentStatusFilter(e.target.value)}>
+                <option value="all">{t("All payment statuses", "كل حالات الدفع")}</option>
+                {Array.from(new Set(rows.map((row) => str(row.payment_status)).filter(Boolean))).sort().map((value) => (
+                  <option key={value} value={value}>{value.replaceAll("_", " ")}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
+        {section === "orders" && !id && (
           <DataTable
-            rows={rows}
+            rows={rows.filter((row) =>
+              (orderStatusFilter === "all" || str(row.status) === orderStatusFilter) &&
+              (paymentStatusFilter === "all" || str(row.payment_status) === paymentStatusFilter)
+            )}
             columns={[
               "reference",
               "name",
@@ -460,60 +506,79 @@ export function Admin({
   );
 }
 function Dashboard({ data }: { data: Row }) {
-  const { t, locale } = useStore();
+  const { locale } = useStore();
   const metrics = (data.metrics || {}) as Row;
+  const statusRows = (Array.isArray(data.orders) ? data.orders : []) as Row[];
+  const recentOrders = (Array.isArray(data.recentOrders) ? data.recentOrders : []) as Row[];
+  const dailySales = (Array.isArray(data.dailySales) ? data.dailySales : []) as Row[];
+  const total = Number(metrics.total_orders || 0);
+  const colors: Record<string, string> = {delivered: "#23a37f", processing: "#5e9deb", shipped: "#9377dc", pending: "#e5ad49", cancelled: "#ed6868"};
+  const grouped = statusRows.map(r => ({status: str(r.status), count: Number(r.order_count || 0)})).filter(r => r.count > 0);
+  let offset = 0;
+  const segments = grouped.map(r => {
+    const from = offset;
+    offset += total > 0 ? (r.count / total) * 100 : 0;
+    return `${colors[r.status] || "#97a28e"} ${from}% ${offset}%`;
+  });
+  const ring = total ? `conic-gradient(${segments.join(", ")})` : "#e7e8e1";
+  const kpis = [
+    {label: "Total Sales", value: currency(Number(metrics.revenue || 0), locale), tone: "navy", icon: "▥", note: "Confirmed payments"},
+    {label: "Total Orders", value: str(total), tone: "green", icon: "▤", note: "Reported orders"},
+    {label: "Products", value: str(data.products ?? 0), tone: "purple", icon: "◈", note: "Active products"},
+    {label: "Units Ordered", value: str(metrics.units_ordered ?? 0), tone: "blue", icon: "▣", note: "Units in orders"},
+  ];
+  // This chart uses only server-reported paid sales; never invent series values.
+  const amounts = dailySales.map(r => Number(r.total || 0) / 100);
+  const max = Math.max(1, ...amounts);
+  const chartPoints = amounts.map((v, i) => `${40 + (i / Math.max(1, amounts.length - 1)) * 560},${207 - (v / max) * 170}`).join(" ");
+  const chartArea = chartPoints ? `40,207 ${chartPoints} 600,207` : "";
   return (
-    <>
-      <p className="small">{t("Reporting period:","فترة التقارير:")} {str((data.reporting as Row | undefined)?.starts_at) || t("All history","كل السجلات")}</p>
-      <div className="metric-grid">
-        {[
-          ["Total orders", "إجمالي الطلبات", metrics.total_orders],
-          ["Units ordered", "الوحدات المطلوبة", metrics.units_ordered],
-          ["Pending orders", "طلبات قيد الانتظار", metrics.pending_orders],
-          ["Delivered orders", "طلبات تم توصيلها", metrics.delivered_orders],
-          ["Cancelled orders", "طلبات ملغاة", metrics.cancelled_orders],
-          [
-            "Pending payments",
-            "مدفوعات بانتظار التأكيد",
-            metrics.pending_payments,
-          ],
-        ].map(([en, ar, value]) => (
-          <div className="panel" key={String(en)}>
-            <p>{t(String(en), String(ar))}</p>
-            <strong>{str(value || 0)}</strong>
-          </div>
-        ))}
-        <div className="panel">
-          <p>{t("Confirmed revenue", "الإيراد المؤكد")}</p>
-          <strong>{currency(Number(metrics.revenue || 0), locale)}</strong>
-        </div>
-        <div className="panel">
-          <p>{t("Active products", "المنتجات النشطة")}</p>
-          <strong>{str(data.products)}</strong>
-        </div>
-        <div className="panel">
-          <p>
-            {t(
-              "Integration jobs needing attention",
-              "عمليات التكامل التي تحتاج مراجعة",
-            )}
-          </p>
-          <strong>{str(data.jobs)}</strong>
-        </div>
+    <div className="solea-dashboard">
+      <div className="solea-kpi-grid">
+        {kpis.map(k => <div className={`solea-kpi solea-kpi-${k.tone}`} key={k.label}>
+          <div className="solea-kpi-header"><span>{k.label}</span><span className="solea-kpi-icon" aria-hidden="true">{k.icon}</span></div>
+          <strong>{k.value}</strong><small>{k.note}</small>
+        </div>)}
       </div>
-      <DataTable
-        rows={data.orders as Row[]}
-        columns={["status", "order_count", "units"]}
-      />
-      <p className="notice">
-        {t(
-          "Before accepting orders: configure product prices and stock, delivery rates, approved policies, payment and email services.",
-          "قبل استقبال الطلبات: اضبطي الأسعار والمخزون ورسوم التوصيل والسياسات المعتمدة وخدمات الدفع والبريد.",
-        )}
-      </p>
-    </>
+      <div className="solea-analytics-grid">
+        <section className="solea-analytics-panel">
+          <div className="solea-panel-title"><div><h2>Sales Overview</h2><p>Confirmed sales during the last 30 days</p></div><span>Last 30 days</span></div>
+          {dailySales.length ? <svg className="solea-sales-chart" viewBox="0 0 640 250" role="img" aria-label="Daily confirmed sales for the past thirty days">
+            <defs><linearGradient id="solea-sales-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9774d5" stopOpacity=".25"/><stop offset="1" stopColor="#9774d5" stopOpacity="0"/></linearGradient></defs>
+            {[37,79,122,164,207].map(y=><line key={y} x1="40" x2="600" y1={y} y2={y} stroke="currentColor" opacity=".09" />)}
+            <polygon points={chartArea} fill="url(#solea-sales-fade)" />
+            <polyline points={chartPoints} stroke="#9474d1" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            <text x="40" y="240">{str(dailySales[0]?.day).slice(0, 10)}</text><text x="495" y="240">{str(dailySales[dailySales.length-1]?.day).slice(0, 10)}</text>
+          </svg> : <p className="solea-empty-chart">No confirmed sales in the last 30 days.</p>}
+          <Link href="/ops-portal/orders" className="solea-panel-link">View all orders →</Link>
+        </section>
+        <section className="solea-analytics-panel">
+          <div className="solea-panel-title"><div><h2>Order Status</h2><p>Orders by fulfillment stage</p></div></div>
+          <div className="solea-status-content">
+            <div className="solea-status-ring" style={{ background: ring }} role="img" aria-label={`Status breakdown for ${total} orders`}><div><strong>{total}</strong><span>Total orders</span></div></div>
+            <div className="solea-status-legend">{grouped.length ? grouped.map(r => <div key={r.status}><span className="solea-legend-dot" style={{background:colors[r.status] || "#97a28e"}}/><span>{r.status.replace(/_/g," ")}</span><strong>{r.count}</strong></div>) : <span>No orders yet</span>}</div>
+          </div>
+        </section>
+      </div>
+      <section className="solea-analytics-panel solea-dashboard-details">
+        <div className="solea-panel-title"><div><h2>Recent Orders</h2><p>Latest orders in the store</p></div><Link href="/ops-portal/orders" className="solea-panel-link">View All →</Link></div>
+        <div className="table-scroll"><table className="solea-recent-table"><thead><tr><th>Order</th><th>Date</th><th>Amount</th><th>Status</th><th>Open</th></tr></thead><tbody>
+          {recentOrders.map(order=><tr key={str(order.id)}><td>{str(order.reference)}</td><td>{str(order.created_at).slice(0,10)}</td><td>{currency(Number(order.total || 0),locale)}</td><td><span className={`solea-order-status solea-order-status-${str(order.status)}`}>{str(order.status)}</span></td><td><Link href={`/ops-portal/orders/${encodeURIComponent(str(order.id))}`}>Details →</Link></td></tr>)}
+          {!recentOrders.length && <tr><td colSpan={5}>No recent orders to display.</td></tr>}
+        </tbody></table></div>
+      </section>
+      <section className="solea-analytics-panel solea-dashboard-details">
+        <div className="solea-panel-title"><h2>Operations Summary</h2></div>
+        <div className="solea-operations-grid">
+          <div><span>Pending payments</span><strong>{str(metrics.pending_payments ?? 0)}</strong></div>
+          <div><span>Integration jobs needing attention</span><strong>{str(data.jobs ?? 0)}</strong></div>
+          <div><span>Delivered orders</span><strong>{str(metrics.delivered_orders ?? 0)}</strong></div>
+        </div>
+      </section>
+    </div>
   );
 }
+
 const labels: Record<string, string> = {
   name_en: "الاسم بالإنجليزية",
   name_ar: "الاسم بالعربية",
@@ -559,6 +624,24 @@ const labels: Record<string, string> = {
   body_en: "النص بالإنجليزية",
   body_ar: "النص بالعربية",
 };
+/** Uses the actual API status value; never invents or changes an order's state. */
+function AdminStatus({ value }: { value: string }) {
+  const normalized = value.toLowerCase();
+  const tone = /cancel|fail|reject|refund|expired/.test(normalized)
+    ? "danger"
+    : /paid|deliver|complet|confirm|success|active/.test(normalized)
+      ? "success"
+      : /process|ship|transit|review|progress/.test(normalized)
+        ? "progress"
+        : /pending|await|unpaid|cod/.test(normalized)
+          ? "pending"
+          : "neutral";
+  return <span className={`solea-admin-status solea-admin-status--${tone}`} title={value || "Not set"}>
+    <span className="solea-admin-status-dot" aria-hidden="true" />
+    {value ? value.replaceAll("_", " ") : "—"}
+  </span>;
+}
+
 function DataTable({
   rows,
   columns,
@@ -586,7 +669,7 @@ function DataTable({
               {columns.map((c) => (
                 <td key={c}>
                   {["status", "payment_status"].includes(c) ? (
-                    <Status value={str(r[c])} />
+                    <AdminStatus value={str(r[c])} />
                   ) : [
                       "price",
                       "unit_price",
