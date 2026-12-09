@@ -2973,3 +2973,45 @@ html[dir="rtl"] .summary-card h2 {
   .admin-login.solea-login-stage .solea-login-card { animation: none !important; opacity: 1 !important; translate: none !important; }
 }
 
+
+/* SOLEA ADMIN LAYOUT AND ORDER FACTS FIX */
+.solea-approved-dashboard.admin-layout {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  min-height: calc(100svh - 80px);
+}
+
+.solea-approved-dashboard[data-admin-theme="dark"] {
+  background: #071626;
+}
+
+.solea-approved-dashboard[data-admin-theme="dark"] .admin-main .order-facts strong {
+  color: #f3cb72;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.solea-approved-dashboard[data-admin-theme="dark"] .admin-main .order-facts p {
+  color: #f1f5fa;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.solea-approved-dashboard[data-admin-theme="light"] .admin-main .order-facts strong {
+  color: #304760;
+}
+
+.solea-approved-dashboard[data-admin-theme="light"] .admin-main .order-facts p {
+  color: #172b43;
+}
+
+@media (max-width: 760px) {
+  .solea-approved-dashboard.admin-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
