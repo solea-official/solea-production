@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { publicPages } from "./lib/routes";
 import { pool } from "./server/db";
 import { notFoundDocument } from "./server/not-found-document";
@@ -26,7 +26,7 @@ export async function proxy(request: NextRequest) {
   headers.set("Content-Security-Policy", csp);
   const pathname = request.nextUrl.pathname.replace(/\/$/, "").slice(1);
   const internal =
-    /^(?:api|ops-portal|media|_next|_not-found)(?:\/|$)/.test(pathname) ||
+    /^(?:api|admin|ops-portal|media|_next|_not-found)(?:\/|$)/.test(pathname) ||
     ["robots.txt", "sitemap.xml", "favicon.ico"].includes(pathname);
   let missing = !internal && !Object.hasOwn(publicPages, pathname);
   if (/^products\/[^/]+$/.test(pathname)) {
@@ -80,3 +80,4 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
+

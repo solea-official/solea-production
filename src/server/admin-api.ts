@@ -99,6 +99,22 @@ export async function adminApi(
     const since=reporting.starts_at || null;
     return {
       reporting,
+      // Read-only overview data; never modify an order from dashboard queries.
+      dailySales: allowed
+        ? (await pool.query(
+            `SELECT (o.created_at AT TIME ZONE 'Africa/Cairo')::date::text AS day,
+             COALESCE(sum(o.total),0)::bigint AS total
+             FROM orders o WHERE o.created_at >= now() - interval '30 days'
+             AND EXISTS (SELECT 1 FROM payments p WHERE p.order_id=o.id AND p.status='paid')
+             GROUP BY 1 ORDER BY 1`
+          )).rows
+        : [],
+      recentOrders: allowed
+        ? (await pool.query(
+            `SELECT id,reference,status,total,created_at
+             FROM orders ORDER BY created_at DESC LIMIT 5`
+          )).rows
+        : [],
       orders: allowed
         ? (
             await pool.query(
